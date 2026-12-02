@@ -508,7 +508,7 @@ main{flex:1;min-width:0;max-width:1240px;margin:0 auto;padding:16px 20px 40px}
   <div class="scrim" id="scrim"></div>
 
   <main>
-    <div class="topbar"><button type="button" class="burger" id="btn-burger" aria-label="Buka menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b style="font-family:var(--f-display)">Aplikasi Ujian</b></div>
+    <div class="topbar"><button type="button" class="burger" id="btn-burger" aria-label="Buka menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b style="font-family:var(--f-display)">NUSA</b></div>
     <!-- ===== TAB: DASHBOARD ===== -->
     <section id="tab-dashboard" class="hidden">
       <section class="hero">
@@ -2356,7 +2356,7 @@ function kopBaris(){
 }
 function tglTtd(){ return (SEKOLAH.kota_ttd ? escapeHtml(SEKOLAH.kota_ttd)+', ' : '') + fmtTglSekarang(); }
 function terapkanBrandingSekolah(){
-  const nama = SEKOLAH.nama_aplikasi || 'Aplikasi Ujian';
+  const nama = SEKOLAH.nama_aplikasi || 'NUSA';
   document.title = 'NUSA — Ujian dan Sistem Asesmen | ' + nama;
   const a = document.getElementById('brand-login-nama'); if(a) a.textContent = nama;
   const b = document.getElementById('brand-side-nama'); if(b) b.textContent = nama;
