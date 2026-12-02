@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#1F2430" />
 <script>try{var t=localStorage.getItem('tema_sekolah');if(t)document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
-<title>Aplikasi Ujian — PKBM Nurul Islam</title>
+<title>NUSA — Ujian dan Sistem Asesmen | Nurul Islam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -400,8 +400,11 @@ main{flex:1;min-width:0;max-width:1240px;margin:0 auto;padding:16px 20px 40px}
     <div style="text-align:center;margin-bottom:14px;">
       <img class="brand-logo" src="logo-pkbm.png" alt="Logo" style="width:64px;height:64px;object-fit:contain;" />
     </div>
-    <h1 style="text-align:center;">Aplikasi Ujian</h1>
-    <p class="muted" style="text-align:center;"><span id="brand-login-nama">PKBM Nurul Islam</span> &mdash; <span id="login-mode-label">Login Guru</span></p>
+    <h1 style="text-align:center;">NUSA</h1>
+    <p class="muted" style="text-align:center;margin-bottom:2px;"><b><span id="brand-login-nama">PKBM Nurul Islam</span></b></p>
+    <p class="muted" style="text-align:center;margin:0;">Ujian dan Sistem Asesmen</p>
+    <p style="text-align:center;margin:6px 0 10px;font-style:italic;font-weight:600;">&quot;Cerdas Menyusun, Tepat Mengevaluasi.&quot;</p>
+    <p class="muted" style="text-align:center;"><span id="login-mode-label">Login Guru</span></p>
     <div style="display:flex;gap:6px;margin-bottom:12px;">
       <button type="button" id="login-tab-guru" class="btn" style="flex:1;justify-content:center;" onclick="setModeLogin('guru')">Guru / Admin</button>
       <button type="button" id="login-tab-super" class="btn outline" style="flex:1;justify-content:center;" onclick="setModeLogin('super')">Super Admin</button>
@@ -418,7 +421,7 @@ main{flex:1;min-width:0;max-width:1240px;margin:0 auto;padding:16px 20px 40px}
     <div class="brand" style="display:flex;align-items:center;gap:10px;">
       <img class="brand-logo" src="logo-pkbm.png" alt="Logo" style="width:40px;height:40px;object-fit:contain;flex-shrink:0;" />
       <div>
-        <h1 style="font-size:17px;">Aplikasi Ujian</h1>
+        <h1 style="font-size:17px;">NUSA</h1>
         <small id="brand-side-nama">PKBM Nurul Islam</small>
       </div>
       <button type="button" class="collapse" id="btn-collapse" aria-label="Ciutkan menu"><svg class="i" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
@@ -2354,7 +2357,7 @@ function kopBaris(){
 function tglTtd(){ return (SEKOLAH.kota_ttd ? escapeHtml(SEKOLAH.kota_ttd)+', ' : '') + fmtTglSekarang(); }
 function terapkanBrandingSekolah(){
   const nama = SEKOLAH.nama_aplikasi || 'Aplikasi Ujian';
-  document.title = 'Aplikasi Ujian — ' + nama;
+  document.title = 'NUSA — Ujian dan Sistem Asesmen | ' + nama;
   const a = document.getElementById('brand-login-nama'); if(a) a.textContent = nama;
   const b = document.getElementById('brand-side-nama'); if(b) b.textContent = nama;
   if(SEKOLAH.logo_url) document.querySelectorAll('img.brand-logo').forEach(i=>{ i.src = SEKOLAH.logo_url; });
