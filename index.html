@@ -2063,6 +2063,8 @@ nav.sidebar.mencari .subjudul{display:none;}
         <div class="toolbar" style="margin:0;">
           <button class="btn" onclick="muatNilaiAkhir()">Muat Siswa</button>
           <button class="btn outline" onclick="loadNilaiAkhir()">↻ Muat Ulang Data</button>
+          <button class="btn" onclick="cetakRaporDariNilaiAkhir()" title="Cetak rapor sesuai Kelas, Tahun Ajaran, Semester, dan Siswa di atas (Nilai Akhir manual yang sudah disimpan ikut tercetak)">🖨 Cetak Rapor</button>
+          <button class="btn outline" onclick="serahTerimaDariNilaiAkhir()" title="Berita Acara & Daftar Serah Terima untuk kelas/semester di atas">📋 Serah Terima Rapor</button>
         </div>
       </div>
       <div id="na-filter-info" class="muted" style="margin:8px 2px;"></div>
@@ -11281,6 +11283,36 @@ async function muatNilaiAkhir(){
   bar.classList.toggle('hidden', !naBoleh());
   if(naBoleh()) naGantiAturanOto();
 }
+// ---------- Cetak Rapor langsung dari menu Nilai Akhir (Ubah Manual) ----------
+// Menyelaraskan filter menu Raport Siswa (rn-*) dengan pilihan di sini, lalu memakai alur Cetak Rapor Semester yang sama.
+// Nilai Akhir manual yang sudah disimpan otomatis dipakai rapor (susunNilaiSiswa membaca naManualMap).
+function naSelaraskanRapor(){
+  const c = { kelas:naEl('na-kelas').value, ta:naEl('na-ta').value, smt:naEl('na-smt').value, siswa:naEl('na-siswa').value };
+  if(!naEl('na-program').value || !c.kelas || !c.ta || !c.smt){ alert('Pilih Jenjang, Kelas, Tahun Ajaran, dan Semester dulu.'); return null; }
+  if(!dataNilaiSiap){ alert('Data nilai belum termuat. Klik "Muat Ulang Data".'); return null; }
+  // Perubahan yang belum disimpan tidak ikut tercetak: beri tahu dulu.
+  if(naCtx && naRoster.length && naBoleh()){
+    try{
+      const p = naKumpulPerubahan(naCtx);
+      if((p.upsert.length || p.hapus.length) && !confirm(`Ada ${p.upsert.length+p.hapus.length} perubahan Nilai Akhir yang belum disimpan. Nilai yang belum disimpan TIDAK ikut tercetak.\n\nTetap lanjut tanpa menyimpan?`)) return null;
+    }catch(e){ /* isian tidak valid: abaikan, simpan akan memberi tahu */ }
+  }
+  const selTa = document.getElementById('rn-ta');
+  if(![...selTa.options].some(o=>o.value===c.ta)) selTa.innerHTML = '<option value="">Semua Tahun Ajaran</option>' + opsiTahunAjaranNilai().map(t=>`<option>${esc2(t)}</option>`).join('');
+  selTa.dataset.diatur = '1'; selTa.value = c.ta;
+  document.getElementById('rn-smt').value = c.smt;
+  document.getElementById('rn-kelas').value = c.kelas;
+  document.getElementById('rn-jur').value = '';
+  document.getElementById('rn-cari').value = '';
+  saringPickerSiswa('rn');
+  const sel = document.getElementById('rn-siswa');
+  sel.value = (c.siswa && [...sel.options].some(o=>o.value===c.siswa)) ? c.siswa : SEMUA_SISWA;
+  if(!sel.value){ alert('Tidak ada siswa pada kelas ini.'); return null; }
+  try{ renderRekapNilai(); }catch(e){}
+  return c;
+}
+function cetakRaporDariNilaiAkhir(){ if(naSelaraskanRapor()) return cetakRaporSemester(); }
+function serahTerimaDariNilaiAkhir(){ if(naSelaraskanRapor()) return bukaSerahTerimaRapor(); }
 // ---------- ISI OTOMATIS ----------
 // Hanya mengisi kolom Manual (hijau) berdasarkan nilai sistem; tidak menyimpan apa pun. Periksa dulu, isi alasan, lalu Simpan.
 function htmlPanelNA(){
