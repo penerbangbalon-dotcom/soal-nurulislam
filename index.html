@@ -2071,6 +2071,18 @@ nav.sidebar.mencari .subjudul{display:none;}
       <div id="na-tabel"></div>
       <div id="na-simpan-bar" class="hidden card">
         <div class="field"><label>Alasan perubahan (wajib, minimal 15 karakter, tercatat bersama pelaksana dan nilai sistem)</label>
+          <select id="na-alasan-pilih" onchange="naPilihAlasan()" style="margin-bottom:6px;">
+            <option value="">— pilih alasan cepat (bisa diedit / ditambah di kolom bawah) —</option>
+            <option>Siswa tidak memenuhi kriteria kelulusan mata pelajaran berdasarkan penilaian guru.</option>
+            <option>Penyesuaian nilai berdasarkan penilaian guru mata pelajaran atas capaian siswa selama semester.</option>
+            <option>Siswa mengikuti program percepatan dan penilaian guru menunjukkan capaian di atas hasil ujian.</option>
+            <option>Nilai ujian tidak mencerminkan kemampuan siswa karena kendala teknis saat pelaksanaan ujian.</option>
+            <option>Siswa mengikuti ujian susulan atau remedial dan nilai disesuaikan dengan hasil akhirnya.</option>
+            <option>Siswa sakit atau berhalangan hadir dengan alasan sah sehingga nilai disesuaikan.</option>
+            <option>Kesalahan input atau perhitungan nilai oleh sistem, nilai dikoreksi sesuai data yang benar.</option>
+            <option>Keputusan rapat dewan guru terkait penetapan nilai akhir siswa.</option>
+            <option value="__lain__">Lainnya (ketik sendiri)</option>
+          </select>
           <textarea id="na-alasan" rows="2" placeholder="mis. Siswa mengikuti program percepatan dan penilaian guru menunjukkan capaian di atas hasil ujian."></textarea></div>
         <button class="btn gold" id="na-simpan-btn" onclick="simpanNilaiAkhir()">💾 Simpan Nilai Akhir</button>
         <span class="muted">Kolom dikosongkan atau disamakan dengan nilai sistem = memakai hasil sistem.</span>
@@ -11279,7 +11291,7 @@ async function muatNilaiAkhir(){
     });
   } finally { naManualMode = lama; }
   tabel.innerHTML = (naBoleh() ? htmlPanelNA() : '') + (c.mapel===IN_SEMUA ? htmlNASemua(c) : htmlNASatu(c));
-  naEl('na-alasan').value = '';
+  naEl('na-alasan').value = ''; naEl('na-alasan-pilih').value = '';
   bar.classList.toggle('hidden', !naBoleh());
   if(naBoleh()) naGantiAturanOto();
 }
@@ -11313,6 +11325,11 @@ function naSelaraskanRapor(){
 }
 function cetakRaporDariNilaiAkhir(){ if(naSelaraskanRapor()) return cetakRaporSemester(); }
 function serahTerimaDariNilaiAkhir(){ if(naSelaraskanRapor()) return bukaSerahTerimaRapor(); }
+function naPilihAlasan(){
+  const v = naEl('na-alasan-pilih').value, t = naEl('na-alasan');
+  t.value = v==='__lain__' ? '' : v;   // pilihan cepat mengisi kolom alasan; tetap bisa diedit sebelum disimpan
+  t.focus();
+}
 // ---------- ISI OTOMATIS ----------
 // Hanya mengisi kolom Manual (hijau) berdasarkan nilai sistem; tidak menyimpan apa pun. Periksa dulu, isi alasan, lalu Simpan.
 function htmlPanelNA(){
