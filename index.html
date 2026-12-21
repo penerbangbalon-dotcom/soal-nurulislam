@@ -786,7 +786,6 @@ nav.sidebar.mencari .subjudul{display:none;}
         <div class="item" data-tab="nilaiakhir" onclick="showTab('nilaiakhir')">Nilai Akhir (Ubah Manual)</div>
         <div class="item" data-tab="remedial" onclick="showTab('remedial')">Perlu Remedial (di bawah KKM)</div>
         <div class="item" data-tab="leger" onclick="showTab('leger')">Leger Nilai (Excel)</div>
-        <div class="item" data-tab="peringkat" onclick="showTab('peringkat')">Peringkat Kelas</div>
         <div class="subjudul">3. Raport &amp; Kenaikan</div>
         <div class="item" data-tab="syaratrapor" onclick="showTab('syaratrapor')">Syarat Rapor</div>
         <div class="item" data-tab="urutmapel" onclick="showTab('urutmapel')">Urutan Mapel Rapor</div>
@@ -1680,7 +1679,7 @@ nav.sidebar.mencari .subjudul{display:none;}
           <select id="rn-filter-lengkap" style="max-width:260px;" title="Berlaku untuk Cetak Rapor Semester; syarat rapor tetap diperiksa"><option value="">Cetak: semua siswa</option><option value="lengkap">Cetak: hanya yang nilainya lengkap</option></select>
           <select id="rn-filter-kkm" style="max-width:300px;" title="Siswa yang rata-rata Nilai Akhirnya di bawah KKM tidak ikut tercetak, kecuali Anda memilihnya sendiri saat dicetak"><option value="kkm" selected>Rata-rata: hanya yang minimal KKM</option><option value="">Rata-rata: semua (termasuk di bawah KKM)</option></select>
           <button class="btn" onclick="cetakRaporSemester()" title="Satu siswa; pilih 'Semua siswa' untuk mencetak satu kelas sekaligus">🖨 Cetak Rapor Semester</button>
-          <button class="btn outline" onclick="bukaSerahTerimaRapor()" title="Berita Acara & Daftar Serah Terima, otomatis dari rapor yang sudah dicetak pada semester terpilih">📋 Serah Terima Rapor</button>
+          <button class="btn outline" onclick="bukaSerahTerimaRapor()" title="Berita Acara & Daftar Serah Terima untuk seluruh siswa yang dimuat di menu Cetak Rapor Semester (dengan filter)">📋 Serah Terima Rapor</button>
         </div>
         <p class="muted" id="rn-info-bobot" style="margin:10px 0 0;"></p>
       </div>
@@ -1734,33 +1733,6 @@ nav.sidebar.mencari .subjudul{display:none;}
       </div>
       <div id="lg-info" class="muted" style="margin-bottom:10px;"></div>
       <div id="lg-tabel" style="overflow:auto;max-height:70vh;"></div>
-    </section>
-
-    <!-- ===== TAB: PERINGKAT KELAS ===== -->
-    <section id="tab-peringkat" class="hidden">
-      <h2>Peringkat Kelas</h2>
-      <p class="muted">Peringkat seluruh siswa dalam satu kelas, dari rata-rata Nilai Akhir semua mata pelajaran (sama dengan Raport dan Leger; nilai sama = peringkat sama; kelas XI &amp; XII dipisah per jurusan). Pilih <b>Rombel</b> (mis. 7 A) untuk melihat satu rombel saja; peringkat kelas tetap ditampilkan. Bila ada <b>Nilai Akhir manual</b>, tampil perbandingan dengan peringkat tanpa nilai manual.</p>
-      <div class="card">
-        <div class="grid3">
-          <div class="field"><label>Jenjang</label>
-            <select id="prk-program" onchange="isiKelasPeringkat()"><option value="">— pilih —</option><option>Paket B</option><option>Paket C</option></select></div>
-          <div class="field"><label>Kelas</label><select id="prk-kelas" onchange="isiRombelPeringkat()"><option value="">— pilih jenjang dulu —</option></select></div>
-          <div class="field"><label>Tahun Ajaran</label><select id="prk-ta" onchange="isiRombelPeringkat()"></select></div>
-        </div>
-        <div class="grid3">
-          <div class="field"><label>Semester</label>
-            <select id="prk-smt"><option value="Ganjil">Semester 1 (Ganjil)</option><option value="Genap">Semester 2 (Genap)</option></select></div>
-          <div class="field"><label>Rombel</label><select id="prk-rombel"><option value="">Semua rombel</option></select></div>
-          <div class="field hidden" id="prk-f-jur"><label>Jurusan (khusus kelas XI &amp; XII)</label><select id="prk-jur" onchange="isiRombelPeringkat()"><option value="">Semua jurusan (tampil terpisah)</option><option value="IPA">IPA</option><option value="IPS">IPS</option></select></div>
-        </div>
-        <div class="toolbar" style="margin:0;">
-          <button class="btn" onclick="tampilkanPeringkat()">Tampilkan Peringkat</button>
-          <button class="btn gold" onclick="unduhPeringkat()">⬇ Unduh Excel</button>
-          <button class="btn outline" onclick="loadPeringkat()">↻ Muat Ulang Data</button>
-        </div>
-      </div>
-      <div id="prk-info" class="muted" style="margin:8px 2px;"></div>
-      <div id="prk-tabel" style="overflow:auto;max-height:75vh;"></div>
     </section>
 
     <!-- ===== TAB: PAKET REMEDIAL ===== -->
@@ -3423,7 +3395,7 @@ const ALUR_TAHAP = [
   { nama:'Perangkat & Bank Soal', pendek:'Perangkat', ikon:'bookopen', langkah:[['Generate RPP','rpp','file'],['Modul Ajar','modul','bookopen'],['LKPD + Gambar AI','lkpd','image'],['Bank Soal','bank','stack'],['CP & TP per Mapel','cptp','target']] },
   { nama:'Pelaksanaan Ujian', pendek:'Ujian', ikon:'monitor', langkah:[['Buat Paket Ujian','paket','box'],['Jadwal Ujian','jadwal','cal'],['Kartu Peserta Ujian','kartupeserta','idcard'],['Daftar & Cetak','daftar','printer'],['Monitoring Ujian','monitor','monitor'],['Ujian Terlaksana','terlaksana','flag']] },
   { nama:'Penilaian', pendek:'Penilaian', ikon:'clip', langkah:[['Penilaian Tugas','nilaitugas','clip'],['Hasil Ujian Online','hasil','chart'],['Ujian Cetak & Nilai Manual','manual','pencil'],['Belum Mengikuti Ujian','belumujian','clock'],['Paket Remedial','paketremedial','refresh']] },
-  { nama:'Olah Nilai', pendek:'Olah Nilai', ikon:'calc', langkah:[['Rekap Absen Semester','rekapabsen','calcheck'],['Catatan Pelanggaran','pelanggaran','alert'],['Surat Panggilan Orang Tua','suratpanggilan','mail'],['Input Nilai Tambahan','inputnilai','plus'],['Perlu Remedial','remedial','down'],['Katrol Nilai','katrol','trend'],['Nilai Akhir (Ubah Manual)','nilaiakhir','pencil'],['Leger Nilai','leger','table'],['Peringkat Kelas','peringkat','chart']] },
+  { nama:'Olah Nilai', pendek:'Olah Nilai', ikon:'calc', langkah:[['Rekap Absen Semester','rekapabsen','calcheck'],['Catatan Pelanggaran','pelanggaran','alert'],['Surat Panggilan Orang Tua','suratpanggilan','mail'],['Input Nilai Tambahan','inputnilai','plus'],['Perlu Remedial','remedial','down'],['Katrol Nilai','katrol','trend'],['Nilai Akhir (Ubah Manual)','nilaiakhir','pencil'],['Leger Nilai','leger','table']] },
   { nama:'Rapor & Penutupan', pendek:'Rapor', ikon:'cap', langkah:[['Syarat Rapor','syaratrapor','listcheck'],['Urutan Mapel Rapor','urutmapel','sort'],['Mapel Tampil di Rapor','tampilmapel','eye'],['Cover Rapor','coverrapor','cover'],['Raport Siswa','rekapnilai','cap'],['Serah Terima Rapor','serah','swap'],['Kenaikan Kelas','kenaikan','up'],['Arsip Nilai','arsip','archive']] }
 ];
 const ALUR_ORN = {"gear": "<g class=\"l\"><circle cx=\"96\" cy=\"46\" r=\"12\"/><circle cx=\"96\" cy=\"46\" r=\"4\"/><path d=\"M96 26v6M96 60v6M76 46h6M110 46h6M82 32l4 4M106 56l4 4M82 60l4-4M106 36l4-4\"/></g><g class=\"l2\"><path d=\"M20 70h50M20 58h30\"/><circle cx=\"58\" cy=\"58\" r=\"3\"/><circle cx=\"78\" cy=\"70\" r=\"3\"/></g>", "bookopen": "<g class=\"l\"><path d=\"M96 34c-10-6-22-8-36-8v44c14 0 26 2 36 8 10-6 22-8 36-8V26c-14 0-26 2-36 8ZM96 34v44\"/></g><g class=\"l2\"><path d=\"M30 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z\"/></g>", "monitor": "<rect class=\"s\" x=\"62\" y=\"14\" width=\"56\" height=\"70\" rx=\"6\"/><g class=\"l\"><circle cx=\"76\" cy=\"36\" r=\"4\"/><circle cx=\"92\" cy=\"36\" r=\"4\"/><circle cx=\"108\" cy=\"36\" r=\"4\"/><circle cx=\"76\" cy=\"52\" r=\"4\"/><circle cx=\"92\" cy=\"52\" r=\"4\"/><circle cx=\"108\" cy=\"52\" r=\"4\"/></g><circle class=\"nd\" cx=\"92\" cy=\"36\" r=\"2.2\"/><circle class=\"nd\" cx=\"76\" cy=\"52\" r=\"2.2\"/><path class=\"l2\" d=\"M72 70h36\"/>", "clip": "<rect class=\"s\" x=\"66\" y=\"12\" width=\"48\" height=\"66\" rx=\"6\"/><g class=\"l\"><path d=\"M76 30l4 4 7-8M76 48l4 4 7-8M76 66l4 4 7-8\"/></g><g class=\"l2\"><path d=\"M94 32h14M94 50h14M94 68h14\"/></g>", "calc": "<g class=\"l\"><path d=\"M24 78 48 62 70 68 94 40 122 18\"/></g><circle class=\"nd\" cx=\"122\" cy=\"18\" r=\"3\"/><g class=\"l2\"><path d=\"M24 84h100M24 84V20\"/></g><g fill=\"var(--a2)\" opacity=\".55\"><rect x=\"40\" y=\"66\" width=\"7\" height=\"18\"/><rect x=\"60\" y=\"58\" width=\"7\" height=\"26\"/><rect x=\"80\" y=\"48\" width=\"7\" height=\"36\"/><rect x=\"100\" y=\"36\" width=\"7\" height=\"48\"/></g>", "cap": "<g class=\"l2\"><path d=\"M60 40l36-18 36 18-36 18Z\"/><path d=\"M74 48v16c0 5 10 10 22 10s22-5 22-10V48M132 40v20\"/></g><circle class=\"nd\" cx=\"132\" cy=\"62\" r=\"3\"/><g class=\"l\"><circle cx=\"30\" cy=\"30\" r=\"12\"/><path d=\"m24 30 4 4 8-8\"/></g>"};
@@ -3954,7 +3926,7 @@ function showTab(tab){
   if((tab==='user' || tab==='cadangan') && !ADALAH_SUPER) return; // khusus Super Admin (server juga menolak)
   if((tab==='sekolah' || tab==='siswa' || tab==='monsiswa') && !(ADALAH_ADMIN || ADALAH_SUPER)) return; // khusus admin / super admin
   document.querySelectorAll('nav .item').forEach(i=>i.classList.toggle('active', i.dataset.tab===tab));
-  ['dashboard','coverrapor','jadwal','kartupeserta','bank','cptp','rpp','modul','lkpd','pengpa','tugas','nilaitugas','syaratrapor','pelanggaran','suratpanggilan','kenaikan','paket','daftar','paketremedial','terlaksana','pending','manual','monitor','monsiswa','hasil','belumujian','mapel','laporan','rekapnilai','leger','remedial','katrol','nilaiakhir','peringkat','transkrip','inputnilai','urutmapel','tampilmapel','rekapabsen','pengnilai','rekap','arsip','ttd','user','cadangan','sekolah','siswa'].forEach(t=>{
+  ['dashboard','coverrapor','jadwal','kartupeserta','bank','cptp','rpp','modul','lkpd','pengpa','tugas','nilaitugas','syaratrapor','pelanggaran','suratpanggilan','kenaikan','paket','daftar','paketremedial','terlaksana','pending','manual','monitor','monsiswa','hasil','belumujian','mapel','laporan','rekapnilai','leger','remedial','katrol','nilaiakhir','transkrip','inputnilai','urutmapel','tampilmapel','rekapabsen','pengnilai','rekap','arsip','ttd','user','cadangan','sekolah','siswa'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('nav .group').forEach(g=>{
@@ -3998,9 +3970,9 @@ function showTab(tab){
 // ---------- ALUR LAPORAN NILAI: pilihan terbawa antar menu ----------
 const MUAT_NILAI = {
   pelanggaran:()=>loadPelanggaran(), suratpanggilan:()=>loadSuratPanggilan(), inputnilai:()=>loadInputNilai(), remedial:()=>loadRemedial(),
-  leger:()=>loadLeger(), peringkat:()=>loadPeringkat(), syaratrapor:()=>loadSyaratRapor(), rekapnilai:()=>loadRekapNilai(), kenaikan:()=>loadKenaikan(),
+  leger:()=>loadLeger(), syaratrapor:()=>loadSyaratRapor(), rekapnilai:()=>loadRekapNilai(), kenaikan:()=>loadKenaikan(),
   laporan:()=>loadDaftarSiswaLaporan(), transkrip:()=>loadTranskrip(), arsip:()=>loadArsipNilai() };
-const AWALAN_MENU = { pelanggaran:'pl', suratpanggilan:'sp', inputnilai:'in', remedial:'rm', leger:'lg', peringkat:'prk', syaratrapor:'sr', rekapnilai:'rn', kenaikan:'kn', transkrip:'tk', laporan:'lap' };
+const AWALAN_MENU = { pelanggaran:'pl', suratpanggilan:'sp', inputnilai:'in', remedial:'rm', leger:'lg', syaratrapor:'sr', rekapnilai:'rn', kenaikan:'kn', transkrip:'tk', laporan:'lap' };
 const konteksNilai = {};   // { program, kelas, ta, smt } yang terakhir DIPILIH pengguna
 const programDariKelas = k => ['VII','VIII','IX'].includes(k) ? 'Paket B' : ['X','XI','XII'].includes(k) ? 'Paket C' : '';
 function ingatPilihan(medan, nilai){
@@ -4009,7 +3981,7 @@ function ingatPilihan(medan, nilai){
   if(medan==='kelas' && nilai) konteksNilai.program = programDariKelas(nilai);
 }
 document.addEventListener('change', e=>{
-  const m = /^(?:(pl|sp|in|rm|lg|prk|sr|rn|kn|tk|na)-(program|kelas|ta|smt)|lap-filter-(kelas))$/.exec(e.target.id||'');
+  const m = /^(?:(pl|sp|in|rm|lg|sr|rn|kn|tk|na)-(program|kelas|ta|smt)|lap-filter-(kelas))$/.exec(e.target.id||'');
   if(m) ingatPilihan(m[2]||m[3], e.target.value);
 });
 // Mengisi filter menu dengan pilihan terakhir. Hanya yang berbeda yang diubah.
@@ -4021,14 +3993,13 @@ function terapkanKonteks(tab){
   let ubah = false;
   if(setel('program', konteksNilai.program)){
     ubah = true;
-    ({ pl:()=>isiKelasPel('pl'), sp:()=>isiKelasPel('sp'), kn:()=>isiKelasPel('kn'), lg:isiKelasLeger, prk:isiKelasPeringkat, rm:isiKelasRemedial, in:isiKelasInput, sr:isiOpsiKelasSyarat })[p]?.();
+    ({ pl:()=>isiKelasPel('pl'), sp:()=>isiKelasPel('sp'), kn:()=>isiKelasPel('kn'), lg:isiKelasLeger, rm:isiKelasRemedial, in:isiKelasInput, sr:isiOpsiKelasSyarat })[p]?.();
   }
   if(setel('kelas', konteksNilai.kelas)) ubah = true;
   if(setel('ta', konteksNilai.ta)) ubah = true;
   if(setel('smt', konteksNilai.smt)) ubah = true;
   if(!ubah) return;
   if(p==='lg') isiMapelLeger();
-  if(p==='prk') isiRombelPeringkat();
   if(p==='rm') isiMapelRemedial();
   if(p==='in') isiMapelInput();
   if(p==='rn'){ saringPickerSiswa('rn'); renderRekapNilai(); }
@@ -4038,12 +4009,12 @@ function terapkanKonteks(tab){
 // Bila jenjang, kelas, dan periode sudah dipilih, tabel langsung tampil tanpa menekan "Tampilkan".
 function tampilOtomatis(tab){
   const p = AWALAN_MENU[tab];
-  if(!konteksNilai.kelas || !['pl','sp','lg','prk','kn'].includes(p)) return;
+  if(!konteksNilai.kelas || !['pl','sp','lg','kn'].includes(p)) return;
   const v = n => (document.getElementById(p+'-'+n)||{}).value || '';
   if(!v('program') || v('kelas')!==konteksNilai.kelas || !v('ta')) return;
-  const data = { pl:plData, sp:spData, lg:legerAktif, prk:pkData, kn:knData }[p];
+  const data = { pl:plData, sp:spData, lg:legerAktif, kn:knData }[p];
   if(data && data.program===v('program') && data.kelas===v('kelas') && data.ta===v('ta') && (p==='kn' || data.smt===v('smt'))) return;
-  ({ pl:tampilkanPelanggaran, sp:tampilkanDaftarSurat, lg:tampilkanLeger, prk:tampilkanPeringkat, kn:tampilkanKenaikan })[p]();
+  ({ pl:tampilkanPelanggaran, sp:tampilkanDaftarSurat, lg:tampilkanLeger, kn:tampilkanKenaikan })[p]();
 }
 async function bukaMenuNilai(tab){
   if(!MUAT_NILAI[tab]) return;
@@ -11323,8 +11294,6 @@ function htmlPanelNA(){
       <div class="field" id="naoto-f-maks"><label>Maks. kenaikan per siswa (poin)</label><input type="number" id="naoto-maks" value="10" min="1" max="100" step="0.5" /></div>
       <div class="field"><label>Batas nilai tertinggi</label><input type="number" id="naoto-plafon" value="95" min="1" max="100" step="1" /></div>
       <div class="field"><label>Kolom yang sudah terisi</label><label style="font-weight:400;"><input type="checkbox" id="naoto-timpa" /> Timpa (isi ulang semua)</label></div>
-      <div class="field"><label>Siswa tanpa nilai sistem</label><label style="font-weight:400;"><input type="checkbox" id="naoto-tanpa" onchange="naEl('naoto-f-sumber').classList.toggle('hidden', !this.checked)" /> Tetap isi (nilai pengganti)</label></div>
-      <div class="field hidden" id="naoto-f-sumber"><label>Nilai pengganti diambil dari</label><select id="naoto-sumber"><option value="kkm">KKM mapel</option><option value="siswa">Rata-rata Nilai Akhir siswa itu di mapel lain (bila tidak ada: KKM)</option><option value="kelas">Rata-rata kelas pada mapel itu (bila tidak ada: KKM)</option></select></div>
     </div>
     <p class="muted" id="naoto-rumus" style="margin:4px 0 8px;"></p>
     <button class="btn gold" type="button" onclick="isiOtomatisNA()">Isi Otomatis</button></div>`;
@@ -11336,15 +11305,6 @@ function naGantiAturanOto(){
   naEl('naoto-rumus').textContent = poin ? 'Nilai baru = nilai sistem + poin (bisa negatif untuk menurunkan), dibatasi 0 sampai batas nilai tertinggi. Nilai sistem yang sudah di atas batas tidak diubah.'
     : 'Siswa di bawah KKM dinaikkan menjadi KKM, paling banyak sebesar kenaikan maksimal dan tidak melebihi batas nilai tertinggi. Siswa yang sudah tuntas tidak diubah. Bila kenaikan maksimal belum cukup mencapai KKM, nilainya hanya naik sebesar batas itu.';
 }
-function naRataKelasMapel(c){
-  const lama = naManualMode; naManualMode = 'tanpa'; const kumpul = new Map();
-  try{
-    daftarSiswaNilai.filter(x=>!x.nonaktif && x.kelasRomawi===c.kelas && x.programLabel===c.program).forEach(x=>{
-      susunNilaiSiswa(x.nisn, c.ta, c.smt).filter(r=>r.program===c.program && r.kelas===c.kelas && r.na!=null).forEach(r=>{ if(!kumpul.has(r.mapel)) kumpul.set(r.mapel, []); kumpul.get(r.mapel).push(r.na); });
-    });
-  } finally { naManualMode = lama; }
-  const hasil = new Map(); kumpul.forEach((a,m)=>hasil.set(m, rataRata(a))); return hasil;
-}
 async function isiOtomatisNA(){
   const c = naCtx; if(!c) return alert('Klik "Muat Siswa" dulu.');
   const cara = naEl('naoto-cara').value, bawahSaja = naEl('naoto-siapa').value==='bawah', timpa = naEl('naoto-timpa').checked;
@@ -11354,23 +11314,10 @@ async function isiOtomatisNA(){
   if(cara==='poin' && (isNaN(poin) || poin<-15 || poin>15 || poin===0)) return alert('Poin harus antara −15 dan +15 dan tidak boleh 0.');
   let terisi = 0, tanpaNilai = 0, tuntasSudah = 0, masihBawah = 0, dilewati = 0;
   const sebelumIsi = [];   // untuk Batalkan isian otomatis
-  const isiTanpa = naEl('naoto-tanpa').checked, sumber = naEl('naoto-sumber').value, tanpaSistemIsi = [];
-  const rataKelas = (isiTanpa && sumber==='kelas') ? naRataKelasMapel(c) : null;
   naRoster.forEach((s,i)=>naMapelDaftar.forEach((m,k)=>{
     const el = naEl(`na-i-${i}-${k}`); if(!el) return;
     const sis = el.dataset.sistem==='' ? null : Number(el.dataset.sistem), kkm = ambilKKM(c.program, c.kelas, m);
-    if(sis==null){
-      if(!isiTanpa){ tanpaNilai++; return; }
-      if(el.value.trim()!=='' && !timpa && el.value!==el.dataset.hasil){ dilewati++; return; }
-      let v = kkm;
-      if(sumber==='siswa'){ const lain = [...naSistemMap.entries()].filter(([kk,r])=>kk.startsWith(naRoster[i].nisn+'##') && r.na!=null).map(([kk,r])=>r.na); if(lain.length) v = rataRata(lain); }
-      else if(sumber==='kelas' && rataKelas.has(m)) v = rataKelas.get(m);
-      v = Math.round(Math.max(kkm, Math.min(v, plafon))*10)/10;
-      sebelumIsi.push({ el, value:el.value, bg:el.style.background, hasil:el.dataset.hasil });
-      el.value = fmtN(v); el.dataset.hasil = el.value; el.style.background = '#FFF3B0'; el.title = 'Diisi otomatis tanpa nilai sistem'; terisi++;
-      tanpaSistemIsi.push(`${naRoster[i].nama} – ${m}: ${el.value}`);
-      return;
-    }
+    if(sis==null){ tanpaNilai++; return; }
     if(bawahSaja && sis>=kkm){ tuntasSudah++; return; }
     if(el.value.trim()!=='' && !timpa && el.value!==el.dataset.hasil){ dilewati++; return; }
     let v = sis;
@@ -11384,9 +11331,8 @@ async function isiOtomatisNA(){
   const ringkasan = `Selesai: ${terisi} nilai terisi otomatis (warna hijau).` + (tanpaNilai ? `\n${tanpaNilai} kombinasi siswa-mapel dilewati karena belum punya nilai sistem.` : '') +
     (tuntasSudah ? `\n${tuntasSudah} sudah mencapai KKM dan tidak diubah.` : '') + (dilewati ? `\n${dilewati} kolom yang sudah terisi tidak ditimpa.` : '') +
     (masihBawah ? `\n${masihBawah} nilai masih di bawah KKM karena batas kenaikan maksimal.` : '');
-  const ringkasan2 = ringkasan + (tanpaSistemIsi.length ? `\n\n⚠️ ${tanpaSistemIsi.length} nilai (warna kuning) diisi untuk siswa yang BELUM punya nilai sistem, dari ${sumber==='kkm'?'KKM mapel':sumber==='siswa'?'rata-rata siswa itu di mapel lain':'rata-rata kelas pada mapel itu'}. Setelah disimpan, nilai ini tampil di Raport, Leger, dan Transkrip dan tercatat "tanpa nilai sistem" di alasan perubahan.\n` + tanpaSistemIsi.slice(0,8).join('\n') + (tanpaSistemIsi.length>8 ? `\n… dan ${tanpaSistemIsi.length-8} lainnya` : '') : '');
   if(!terisi) return alert(ringkasan);
-  await naRekapSetelahOto(c, ringkasan2, sebelumIsi);
+  await naRekapSetelahOto(c, ringkasan, sebelumIsi);
 }
 function naInfoManual(ov){ return ov ? `Diubah ${ov.diubah_oleh ? 'oleh '+ov.diubah_oleh+' ' : ''}${ov.updated_at ? 'pada '+String(ov.updated_at).slice(0,10) : ''}. Alasan: ${ov.alasan||'-'}` : ''; }
 function naInput(id, ov, sis, kkm){
@@ -11426,7 +11372,7 @@ function htmlNASemua(c){
 // kelas XI & XII dipisah per jurusan). Bila susunan Peringkat 1-3 berubah, muncul pilihan: Lanjutkan / Batasi otomatis / Kembali & ubah.
 // "Batasi otomatis" hanya menurunkan nilai manual yang NAIK, secukupnya, supaya siswa itu tidak melampaui batas peringkat yang sudah ada.
 function naKumpulPerubahan(c){
-  const upsert = [], upsertKunci = [], upsertPos = [], hapus = [], hapusKunci = []; let naik = 0, turun = 0, tanpaSistem = 0;
+  const upsert = [], upsertKunci = [], upsertPos = [], hapus = [], hapusKunci = []; let naik = 0, turun = 0;
   const sekarang = new Date().toISOString(), alasan = naEl('na-alasan').value.trim();
   for(let i=0;i<naRoster.length;i++){
     const s = naRoster[i];
@@ -11439,12 +11385,12 @@ function naKumpulPerubahan(c){
       const samaSistem = n!=null && sis!=null && Math.abs(n - sis) < 0.05;
       if(n==null || samaSistem){ if(ada){ hapus.push(ada.id); hapusKunci.push(kunci); } continue; }   // kosong / sama dengan sistem = pakai hasil sistem
       if(ada && Number(ada.nilai)===n) continue;                                                        // tidak berubah
-      upsert.push({ siswa_nisn:s.nisn, siswa_nama:s.nama, program:c.program, kelas:c.kelas, tahun_ajaran:c.ta, semester:c.smt, mapel_nama:m, nilai:n, nilai_sistem:sis, alasan: sis==null ? alasan + ' [Diisi tanpa nilai sistem]' : alasan, updated_at:sekarang });
+      upsert.push({ siswa_nisn:s.nisn, siswa_nama:s.nama, program:c.program, kelas:c.kelas, tahun_ajaran:c.ta, semester:c.smt, mapel_nama:m, nilai:n, nilai_sistem:sis, alasan, updated_at:sekarang });
       upsertKunci.push(kunci); upsertPos.push({ i, k });
-      if(sis!=null){ if(n>sis) naik++; else turun++; } else tanpaSistem++;
+      if(sis!=null){ if(n>sis) naik++; else turun++; }
     }
   }
-  return { upsert, upsertKunci, upsertPos, hapus, hapusKunci, naik, turun, tanpaSistem };
+  return { upsert, upsertKunci, upsertPos, hapus, hapusKunci, naik, turun };
 }
 function naMapPending(p){
   const m = new Map(naManualMap);
@@ -11650,8 +11596,8 @@ async function simpanNilaiAkhir(){
       if(!p.upsert.length && !p.hapus.length) return alert('Setelah dibatasi, tidak ada perubahan yang tersisa untuk disimpan.');
     }
   }catch(e){ console.error('Cek peringkat gagal', e); }
-  const { upsert, hapus, naik, turun, tanpaSistem } = p;
-  if(!confirm(`Simpan perubahan Nilai Akhir?\n\nKelas ${c.kelas} (${c.program}), ${labelSmt(c.smt)} ${c.ta}\nDiubah/ditambah: ${upsert.length}${upsert.length ? ` (naik ${naik}, turun ${turun}${tanpaSistem ? `, tanpa nilai sistem ${tanpaSistem}` : ''})` : ''}\nDikembalikan ke nilai sistem: ${hapus.length}\n\nNilai Akhir sebelumnya diganti di Raport, Leger, dan Transkrip.${catatanBatas}`)) return;
+  const { upsert, hapus, naik, turun } = p;
+  if(!confirm(`Simpan perubahan Nilai Akhir?\n\nKelas ${c.kelas} (${c.program}), ${labelSmt(c.smt)} ${c.ta}\nDiubah/ditambah: ${upsert.length}${upsert.length ? ` (naik ${naik}, turun ${turun})` : ''}\nDikembalikan ke nilai sistem: ${hapus.length}\n\nNilai Akhir sebelumnya diganti di Raport, Leger, dan Transkrip.${catatanBatas}`)) return;
   const btn = naEl('na-simpan-btn'); btn.disabled = true;
   try{
     let oleh = '';
@@ -12991,8 +12937,8 @@ async function cetakRaporSemesterSemua(){
   }catch(err){ win.close(); alert('Gagal menyiapkan rapor: '+err.message); }
 }
 // ---------- SERAH TERIMA RAPOR ----------
-// Setiap rapor yang dicetak dicatat (tabel rapor_cetak_log, migrasi-v45). Berita Acara & Daftar Serah Terima
-// hanya memuat siswa yang tercatat tercetak pada tahun ajaran + semester terpilih. Pencatatan terjadi saat
+// Catatan cetak (rapor_cetak_log) tetap disimpan, tetapi Berita Acara & Daftar Serah Terima kini memuat seluruh
+// siswa yang dimuat di menu Cetak Rapor Semester (lihat bukaSerahTerimaRapor). Pencatatan terjadi saat
 // tombol Cetak ditekan (browser tidak bisa memastikan kertas benar-benar keluar dari printer).
 let raporLogAda = true;
 async function catatRaporTercetak(daftar, ta, smt){
@@ -13066,47 +13012,83 @@ function htmlDaftarSerahTerimaRapor(k, ta, smt){
     <div>${esc2(kota)}, ${TITIK(26)} ${new Date().getFullYear()}<br>Petugas/Wali Kelas<br><br><br><br>(${k.wali ? esc2(k.wali) : TITIK(34)})</div></div></div>`;
 }
 
+// Daftar siswa Serah Terima = seluruh siswa yang dimuat di menu Cetak Rapor Semester (Raport Siswa) pada
+// tahun ajaran + semester terpilih, bukan lagi dari catatan cetak. Filter di jendela ini sama dengan menu
+// Raport Siswa (Kelas, Peminatan, Cari, Pilih Siswa) ditambah filter cetak (nilai lengkap, rata-rata KKM).
 async function bukaSerahTerimaRapor(){
   const ta = document.getElementById('rn-ta').value, smt = document.getElementById('rn-smt').value;
-  const kelas = document.getElementById('rn-kelas').value;
   if(!ta || !smt) return alert('Pilih Tahun Ajaran dan Semester dulu.');
-  const { data, error } = await supa.from('rapor_cetak_log').select('nisn,nama,kelas,program,dicetak_at')
-    .eq('tahun_ajaran', ta).eq('semester', smt).order('program').order('kelas').order('nama').limit(5000);
-  if(error){
-    return alert(/rapor_cetak_log|relation|schema cache/i.test(error.message||'')
-      ? 'Tabel catatan cetak rapor belum ada. Jalankan migrasi-v45-rapor-cetak-log.sql di Supabase SQL Editor, lalu cetak rapor seperti biasa (otomatis tercatat).'
-      : 'Gagal memuat catatan cetak rapor: '+error.message);
-  }
-  let list = (data||[]).filter(r=>!kelas || r.kelas===kelas);
-  if(!list.length) return alert(`Belum ada rapor yang tercatat tercetak untuk ${labelSmt(smt)} ${ta}${kelas?' Kelas '+kelas:''}.\n\nRapor tercatat otomatis setiap kali tombol "Cetak Rapor Semester" dipakai. Cetak rapornya dulu, lalu buka menu ini lagi.`);
-  const ringkas = {}; list.forEach(r=>{ const k = `${jenjangPaket(r.program)} Kelas ${r.kelas||'-'}`; ringkas[k] = (ringkas[k]||0)+1; });
+  if(!dataNilaiSiap) return alert('Data nilai belum termuat. Klik "Muat Ulang Data".');
+  const salinOpsi = id => document.getElementById(id).innerHTML;
   const m = document.createElement('div'); m.className = 'modal-bg';
-  m.innerHTML = `<div class="modal" style="max-width:480px;"><h3 style="margin-top:0;">Serah Terima Rapor</h3>
-    <p class="muted" style="margin-top:0;">${esc2(labelSmt(smt))} ${esc2(ta)} &bull; <b>${list.length}</b> siswa yang rapornya sudah dicetak:</p>
-    <ul style="margin:0 0 10px 18px;padding:0;">${Object.entries(ringkas).map(([k,n])=>`<li>${esc2(k)}: ${n} siswa</li>`).join('')}</ul>
+  m.innerHTML = `<div class="modal" style="max-width:520px;"><h3 style="margin-top:0;">Serah Terima Rapor</h3>
+    <p class="muted" style="margin-top:0;">${esc2(labelSmt(smt))} ${esc2(ta)} &bull; memuat seluruh siswa seperti di menu Cetak Rapor Semester. Saring bila perlu:</p>
+    <div class="field"><label>Kelas</label><select id="st-kelas">${salinOpsi('rn-kelas')}</select></div>
+    <div class="field"><label>Peminatan (Paket C)</label><select id="st-jur">${salinOpsi('rn-jur')}</select></div>
+    <div class="field"><label>Cari Siswa (nama / NISN)</label><input type="text" id="st-cari" placeholder="Ketik nama atau NISN..."></div>
+    <div class="field"><label>Pilih Siswa</label><select id="st-siswa"></select></div>
+    <div class="field"><label>Saring seperti cetak rapor</label>
+      <select id="st-lengkap"><option value="">Semua siswa</option><option value="lengkap">Hanya yang nilainya lengkap</option></select>
+      <select id="st-kkm" style="margin-top:6px;"><option value="">Rata-rata: semua (termasuk di bawah KKM)</option><option value="kkm">Rata-rata: hanya yang minimal KKM</option></select></div>
+    <p id="st-info" class="muted" style="margin:6px 0;"></p>
     <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="st-daftar" checked style="width:auto;"> Daftar Serah Terima (satu lembar per kelas, ada kolom tanda tangan orang tua)</label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:6px;"><input type="checkbox" id="st-ba" checked style="width:auto;"> Berita Acara (satu lembar per siswa, nama sudah terisi)</label>
     <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn gold" data-a="ok">Buat Dokumen</button><button class="btn outline" data-a="batal">Batal</button></div></div>`;
   document.body.appendChild(m);
+  const q = id => m.querySelector('#'+id);
+  q('st-kelas').value = document.getElementById('rn-kelas').value;
+  q('st-jur').value = document.getElementById('rn-jur').value;
+  q('st-cari').value = document.getElementById('rn-cari').value;
+  // Siswa yang dimuat menu Cetak Rapor Semester (sama dengan cetakRaporSemesterSemua), disaring oleh Kelas/Peminatan/Cari.
+  const dasar = () => {
+    const kw = q('st-cari').value.trim().toLowerCase(), kl = q('st-kelas').value, jr = q('st-jur').value;
+    return daftarSiswaNilai.filter(s=>(!kl || s.kelasRomawi===kl) && (!jr || jurusanSiswaBU(s)===jr) &&
+        (!kw || String(s.nama).toLowerCase().includes(kw) || String(s.nisn).toLowerCase().includes(kw)))
+      .filter(s=>susunNilaiSiswa(s.nisn, ta, smt).length || (!s.nonaktif && s.kelasRomawi && s.programLabel));
+  };
+  const isiPilihSiswa = () => {
+    const sel = q('st-siswa'), prev = sel.value, list = dasar();
+    sel.innerHTML = `<option value="">★ Semua siswa (${list.length} siswa)</option>` + list.map(s=>`<option value="${esc2(s.nisn)}">${esc2(s.nama)} (${esc2(s.nisn)})</option>`).join('');
+    if(list.some(s=>s.nisn===prev)) sel.value = prev;
+  };
+  const terpilih = () => {
+    let list = dasar();
+    const satu = q('st-siswa').value;
+    if(satu) list = list.filter(s=>s.nisn===satu);
+    if(q('st-lengkap').value==='lengkap') list = list.filter(s=>!mapelBelumBernilai(s.nisn, ta, smt).length);
+    if(q('st-kkm').value==='kkm') list = list.filter(s=>!rataDiBawahKkm(rataRaporSiswa(s.nisn, ta, smt)));
+    return list;
+  };
+  const perbarui = () => { q('st-info').innerHTML = `<b>${terpilih().length}</b> siswa akan dimuat di dokumen serah terima.`; };
+  ['st-kelas','st-jur'].forEach(id=>q(id).onchange = ()=>{ isiPilihSiswa(); perbarui(); });
+  q('st-cari').oninput = ()=>{ isiPilihSiswa(); perbarui(); };
+  ['st-siswa','st-lengkap','st-kkm'].forEach(id=>q(id).onchange = perbarui);
+  isiPilihSiswa(); perbarui();
   m.querySelector('[data-a="batal"]').onclick = ()=>m.remove();
   m.querySelector('[data-a="ok"]').onclick = async ()=>{
-    const pakaiDaftar = m.querySelector('#st-daftar').checked, pakaiBa = m.querySelector('#st-ba').checked;
+    const pakaiDaftar = q('st-daftar').checked, pakaiBa = q('st-ba').checked;
     if(!pakaiDaftar && !pakaiBa) return alert('Pilih minimal satu dokumen.');
+    const daftar = terpilih();
+    if(!daftar.length) return alert('Tidak ada siswa yang sesuai dengan filter.');
     m.remove();
     const win = window.open('', '_blank');
     if(!win) return alert('Pop-up diblokir browser. Izinkan pop-up untuk mencetak.');
     win.document.write('<p style="font-family:sans-serif;padding:20px;">Menyiapkan dokumen serah terima...</p>');
     try{
-      const ekstra = await crAmbilExtra(list.map(r=>r.nisn));
+      const ekstra = await crAmbilExtra(daftar.map(s=>s.nisn));
       const ambilWali = pembuatTtdWali();
+      const info = daftar.map(s=>{ const r = susunNilaiSiswa(s.nisn, ta, smt)[0];
+        return { s, kelas:r?r.kelas:s.kelasRomawi, program:r?r.program:s.programLabel }; });
       const waliKelas = new Map();
-      for(let i=0;i<list.length;i+=5){
-        await Promise.all(list.slice(i,i+5).map(async r=>{
-          try{ const t = await ambilWali(r.kelas, r.nisn); waliKelas.set(r.nisn, t && t.nama ? t.nama : ''); }catch(e){ waliKelas.set(r.nisn, ''); }
+      for(let i=0;i<info.length;i+=5){
+        await Promise.all(info.slice(i,i+5).map(async x=>{
+          try{ const t = await ambilWali(x.kelas, x.s.nisn); waliKelas.set(x.s.nisn, t && t.nama ? t.nama : ''); }catch(e){ waliKelas.set(x.s.nisn, ''); }
         }));
       }
-      const siswa = list.map(r=>{ const ex = ekstra.get(r.nisn)||{}; const s = daftarSiswaNilai.find(x=>x.nisn===r.nisn);
-        return { nisn:r.nisn, nama:(s&&s.nama)||r.nama||r.nisn, kelas:r.kelas, program:r.program, ortu:ex.nama_ayah||ex.nama_ibu||'', wali:waliKelas.get(r.nisn)||'' }; });
+      const urut = (a,b)=>String(a||'').localeCompare(String(b||''), 'id', { numeric:true });
+      const siswa = info.map(x=>{ const ex = ekstra.get(x.s.nisn)||{};
+        return { nisn:x.s.nisn, nama:x.s.nama||x.s.nisn, kelas:x.kelas, program:x.program, ortu:ex.nama_ayah||ex.nama_ibu||'', wali:waliKelas.get(x.s.nisn)||'' }; })
+        .sort((a,b)=>urut(a.program,b.program) || urut(a.kelas,b.kelas) || urut(a.nama,b.nama));
       const kelompok = []; siswa.forEach(x=>{ let g = kelompok.find(k=>k.program===x.program && k.kelas===x.kelas); if(!g){ g = { program:x.program, kelas:x.kelas, wali:x.wali, siswa:[] }; kelompok.push(g); } g.siswa.push(x); });
       const bagian = [];
       if(pakaiDaftar) kelompok.forEach(k=>bagian.push(htmlDaftarSerahTerimaRapor(k, ta, smt)));
@@ -13176,131 +13158,6 @@ function isiMapelLeger(){
   sel.innerHTML = '<option value="">Semua mata pelajaran</option>' + daftar.map(m=>`<option value="${esc2(m)}">${esc2(m)}</option>`).join('');
   sel.value = daftar.includes(prev) ? prev : '';
 }
-// ============================================================
-// PERINGKAT KELAS — peringkat seluruh siswa satu kelas (rata-rata Nilai Akhir semua mapel, sama dengan Raport)
-// Prefix elemen "prk-" (bukan "pk-", yang dipakai form Paket Ujian).
-// ============================================================
-let pkData = null;
-const pkEl = id => document.getElementById(id);
-async function loadPeringkat(){
-  if(!await siapkanDataNilai()) return;
-  const selTa = pkEl('prk-ta'), prevTa = selTa.value, opsi = opsiTahunAjaranNilai();
-  selTa.innerHTML = opsi.map(t=>`<option>${esc2(t)}</option>`).join('');
-  selTa.value = opsi.includes(prevTa) ? prevTa : taBerjalan();
-  const smt = pkEl('prk-smt');
-  if(!smt.dataset.diatur){ smt.value = semesterBerjalan(); smt.dataset.diatur = '1'; }
-  isiRombelPeringkat();
-}
-function isiKelasPeringkat(){
-  const pr = pkEl('prk-program').value, sel = pkEl('prk-kelas'), opsi = pr ? (KELAS_PER_PROGRAM[pr]||[]) : [];
-  sel.innerHTML = opsi.length ? opsi.map(k=>`<option value="${k}">Kelas ${k}</option>`).join('') : '<option value="">— pilih jenjang dulu —</option>';
-  isiRombelPeringkat();
-}
-// Rombel = kelas asli siswa di data absensi (mis. "7 A", "7 B"), diambil dari siswa aktif pada jenjang dan kelas yang dipilih.
-// Filter jurusan hanya untuk kelas XI & XII (peringkat IPA dan IPS dipisah, berlaku mulai TA 2026/2027).
-function jurusanPeringkatDipilih(){
-  const kl = pkEl('prk-kelas').value, ta = pkEl('prk-ta').value;
-  return (kelasBerjurusan(kl) && ta >= '2026/2027') ? pkEl('prk-jur').value : '';
-}
-function aturJurusanPeringkat(){
-  const tampil = kelasBerjurusan(pkEl('prk-kelas').value) && pkEl('prk-ta').value >= '2026/2027';
-  pkEl('prk-f-jur').classList.toggle('hidden', !tampil);
-  if(!tampil) pkEl('prk-jur').value = '';
-}
-function isiRombelPeringkat(){
-  const sel = pkEl('prk-rombel'); if(!sel) return;
-  aturJurusanPeringkat();
-  const jurPilih = jurusanPeringkatDipilih();
-  const pr = pkEl('prk-program').value, kl = pkEl('prk-kelas').value, prev = sel.value;
-  const hitung = new Map();
-  (daftarSiswaNilai||[]).filter(x=>!x.nonaktif && pr && kl && x.programLabel===pr && x.kelasRomawi===kl && (!jurPilih || jurusanSiswaBU(x)===jurPilih)).forEach(x=>{
-    const r = String(x.kelasAsli||'').trim(); if(r) hitung.set(r, (hitung.get(r)||0)+1);
-  });
-  const daftar = [...hitung.keys()].sort((a,b)=>a.localeCompare(b,'id',{ numeric:true }));
-  sel.innerHTML = '<option value="">Semua rombel'+(daftar.length ? ' ('+[...hitung.values()].reduce((a,b)=>a+b,0)+')' : '')+'</option>' + daftar.map(r=>`<option value="${esc2(r)}">${esc2(r)} (${hitung.get(r)})</option>`).join('');
-  sel.value = daftar.includes(prev) ? prev : '';
-}
-function bangunPeringkat(){
-  const program = pkEl('prk-program').value, kelas = pkEl('prk-kelas').value, ta = pkEl('prk-ta').value, smt = pkEl('prk-smt').value, rombel = pkEl('prk-rombel').value, jurPilih = jurusanPeringkatDipilih();
-  if(!program || !kelas || !ta || !smt){ alert('Pilih Jenjang, Kelas, Tahun Ajaran, dan Semester dulu.'); return null; }
-  if(!dataNilaiSiap){ alert('Data nilai belum termuat. Klik "Muat Ulang Data".'); return null; }
-  const roster = daftarSiswaNilai.filter(x=>!x.nonaktif && x.kelasRomawi===kelas && x.programLabel===program);
-  const hitung = mode => {
-    const lama = naManualMode; naManualMode = mode;
-    try{
-      return roster.map(x=>{
-        const rows = susunNilaiSiswa(x.nisn, ta, smt).filter(r=>r.kelas===kelas && r.program===program && !mapelJurusanLain(x.nisn, r));
-        const nas = rows.map(r=>r.na).filter(v=>v!=null);
-        return { nisn:x.nisn, nama:x.nama, rombel:String(x.kelasAsli||'').trim(), jur:jurusanPeringkat(x.nisn, kelas, ta), rata:nas.length ? rataRata(nas) : null, jumlah:nas.length ? nas.reduce((a,b)=>a+b,0) : null,
-          mapel:nas.length, belumTuntas:rows.filter(r=>r.tuntas===false).length, manual:rows.filter(r=>r.naManual).map(r=>r.mapel) };
-      });
-    } finally { naManualMode = lama; }
-  };
-  const beri = list => {
-    const grup = new Map();
-    list.filter(x=>x.rata!=null).forEach(x=>{ if(!grup.has(x.jur)) grup.set(x.jur, []); grup.get(x.jur).push(x); });
-    grup.forEach(g=>{ g.sort((a,b)=>b.rata-a.rata || a.nama.localeCompare(b.nama,'id')); g.forEach(x=>{ x.peringkat = g.filter(y=>y.rata>x.rata+1e-9).length + 1; }); });
-    return grup;
-  };
-  const dengan = hitung('semua'), tanpa = hitung('tanpa');
-  const grupAll = beri(dengan); beri(tanpa);
-  const tanpaMap = new Map(tanpa.map(x=>[x.nisn, x]));
-  dengan.forEach(x=>{ const t = tanpaMap.get(x.nisn); x.peringkatTanpa = t ? t.peringkat : null; });
-  // Satu rombel: peringkat kelas (resmi) tetap, ditambah peringkat di dalam rombel itu.
-  const grup = new Map();
-  grupAll.forEach((g, jur)=>{
-    if(jurPilih && jur!==jurPilih) return;
-    const sub = rombel ? g.filter(x=>x.rombel===rombel) : g;
-    if(rombel) sub.forEach(x=>{ x.peringkatRombel = sub.filter(y=>y.rata>x.rata+1e-9).length + 1; });
-    if(sub.length) grup.set(jur, sub);
-  });
-  const cocok = x => (!rombel || x.rombel===rombel) && (!jurPilih || x.jur===jurPilih);
-  const belumAda = dengan.filter(x=>x.rata==null && cocok(x));
-  return { program, kelas, ta, smt, rombel, grup, belumAda, jur:jurPilih, jumlahSiswa:roster.filter(x=>(!rombel || String(x.kelasAsli||'').trim()===rombel) && (!jurPilih || jurusanSiswaBU(x)===jurPilih)).length,
-    adaManual:[...grup.values()].flat().some(x=>x.manual.length) };
-}
-function tampilkanPeringkat(){
-  const D = bangunPeringkat(); if(!D) return;
-  pkData = D;
-  const info = pkEl('prk-info'), tabel = pkEl('prk-tabel');
-  const semua = [...D.grup.values()].flat();
-  if(!semua.length){ info.textContent = ''; tabel.innerHTML = '<p class="muted">Belum ada siswa yang punya Nilai Akhir pada kelas dan periode ini.</p>'; return; }
-  const rata = rataRata(semua.map(x=>x.rata)), f2 = v => v==null ? '-' : (Math.round(v*100)/100).toString();
-  info.innerHTML = `${D.jur ? `Jurusan <b>${esc2(D.jur)}</b> &bull; ` : ''}${D.rombel ? `Rombel <b>${esc2(D.rombel)}</b> &bull; ` : ''}<b>${semua.length}</b> siswa berperingkat dari ${D.jumlahSiswa} siswa aktif &bull; rata-rata ${D.rombel ? 'rombel' : D.jur ? 'jurusan' : 'kelas'} <b>${f2(rata)}</b> &bull; tertinggi <b>${f2(Math.max(...semua.map(x=>x.rata)))}</b>, terendah <b>${f2(Math.min(...semua.map(x=>x.rata)))}</b>` +
-    (D.adaManual ? ` &bull; <span style="color:#6b2fb3;">✎ ${semua.filter(x=>x.manual.length).length} siswa memiliki Nilai Akhir manual</span>` : '');
-  const medali = r => r===1 ? '🥇' : r===2 ? '🥈' : r===3 ? '🥉' : '';
-  const warna = r => r===1 ? '#FFF6CC' : r===2 ? '#F1F3F6' : r===3 ? '#FBEBDD' : '';
-  const blok = [...D.grup.entries()].map(([jur, g])=>{
-    const urut = D.rombel ? [...g].sort((a,b)=>a.peringkatRombel-b.peringkatRombel || a.nama.localeCompare(b.nama,'id')) : g;
-    const baris = urut.map(x=>{
-      const tampil = D.rombel ? x.peringkatRombel : x.peringkat;
-      let banding = '';
-      if(D.adaManual){
-        if(x.peringkatTanpa==null) banding = '<td>-</td>';
-        else if(x.peringkatTanpa===x.peringkat) banding = `<td class="muted">${x.peringkatTanpa} (tetap)</td>`;
-        else if(x.peringkatTanpa>x.peringkat) banding = `<td style="color:#1b7a3a;font-weight:600;">${x.peringkatTanpa} ▲ naik ${x.peringkatTanpa-x.peringkat}</td>`;
-        else banding = `<td style="color:#b3261e;font-weight:600;">${x.peringkatTanpa} ▼ turun ${x.peringkat-x.peringkatTanpa}</td>`;
-      }
-      return `<tr style="background:${warna(tampil)};"><td style="text-align:center;font-weight:700;">${medali(tampil)} ${tampil}</td>${D.rombel ? `<td style="text-align:center;">${x.peringkat}</td>` : ''}<td style="white-space:nowrap;">${esc2(x.nama)}</td><td>${esc2(x.nisn)}</td><td>${esc2(x.rombel||'-')}</td>
-        <td>${f2(x.jumlah)}</td><td><b>${f2(x.rata)}</b></td><td>${x.mapel}</td><td>${x.belumTuntas ? `<span style="color:#b3261e;font-weight:600;">${x.belumTuntas}</span>` : '0'}</td>
-        <td>${x.manual.length ? `<span style="color:#6b2fb3;font-weight:600;" title="${esc2(x.manual.join(', '))}">✎ ${x.manual.length} mapel</span>` : '-'}</td>${banding}</tr>`;
-    }).join('');
-    return `${jur ? `<h3 style="margin:14px 0 6px;">Jurusan ${esc2(jur)}</h3>` : ''}<table style="min-width:max-content;"><thead><tr><th>${D.rombel ? 'Peringkat rombel' : 'Peringkat'}</th>${D.rombel ? `<th>Peringkat kelas ${esc2(D.kelas)}${D.jur ? ' '+esc2(D.jur) : ''}</th>` : ''}<th>Nama Siswa</th><th>NISN</th><th>Rombel</th><th>Jumlah NA</th><th>Rata-rata</th><th>Mapel</th><th>&lt; KKM</th><th>Nilai manual</th>${D.adaManual ? `<th>Peringkat kelas ${esc2(D.kelas)} tanpa nilai manual</th>` : ''}</tr></thead><tbody>${baris}</tbody></table>`;
-  }).join('');
-  const belum = D.belumAda.length ? `<p class="muted" style="margin-top:10px;"><b>${D.belumAda.length} siswa belum punya Nilai Akhir</b> (tidak diperingkat): ${D.belumAda.map(x=>esc2(x.nama)).join(', ')}.</p>` : '';
-  tabel.innerHTML = blok + belum;
-}
-function unduhPeringkat(){
-  const D = bangunPeringkat(); if(!D) return;
-  const semua = [...D.grup.entries()].flatMap(([jur, g])=>g.map(x=>({ ...x, jur })));
-  if(!semua.length) return alert('Belum ada siswa yang punya Nilai Akhir pada kelas dan periode ini.');
-  const bulat2 = v => v==null ? '' : Math.round(v*100)/100, adaJur = semua.some(x=>x.jur);
-  const aoa = [[`PERINGKAT KELAS ${D.kelas}${D.jur ? ' '+D.jur : ''}${D.rombel ? ' — ROMBEL '+D.rombel : ''} (${D.program}) — ${labelSmt(D.smt)} ${D.ta}`], [],
-    [...(D.rombel ? ['Peringkat Rombel'] : []), `Peringkat Kelas ${D.kelas}`, ...(adaJur ? ['Jurusan'] : []), 'Nama Siswa', 'NISN', 'Rombel', 'Jumlah NA', 'Rata-rata', 'Jumlah Mapel', 'Mapel < KKM', 'Mapel Nilai Manual', ...(D.adaManual ? ['Peringkat Kelas Tanpa Nilai Manual'] : [])]];
-  (D.rombel ? [...semua].sort((a,b)=>a.peringkatRombel-b.peringkatRombel) : semua).forEach(x=>aoa.push([...(D.rombel ? [x.peringkatRombel] : []), x.peringkat, ...(adaJur ? [x.jur] : []), x.nama, x.nisn, x.rombel, bulat2(x.jumlah), bulat2(x.rata), x.mapel, x.belumTuntas, x.manual.join(', '), ...(D.adaManual ? [x.peringkatTanpa==null ? '' : x.peringkatTanpa] : [])]));
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Peringkat');
-  XLSX.writeFile(wb, `peringkat-kelas-${D.program.replace(/\s+/g,'')}-${D.rombel ? D.rombel.replace(/\s+/g,'') : D.kelas+(D.jur||'')}-${D.ta.replace('/','-')}-${D.smt}.xlsx`);
-}
 async function loadLeger(){
   if(!await siapkanDataNilai()) return;
   const selTa = document.getElementById('lg-ta'); const prevTa = selTa.value;
@@ -13337,9 +13194,7 @@ function bangunLeger(){
   const kkmMapel = mapel.map(m=>ambilKKM(program, kelas, m));
   const baris = siswa.map(s=>{
     const nilai = mapel.map((m,j)=>{
-      let h = hitungMapel(perSiswaMapel.get(s.nisn+'||'+m) || [], manEfektif(`${s.nisn}##${[ta, smt, kelas, program, m].join('||')}`), kkmMapel[j], katEfektif(`${s.nisn}##${[ta, smt, kelas, program, m].join('||')}`), mapelNonUjian(m));
-      const ovrNA = naManualMode==='tanpa' ? null : naManualMap.get(`${s.nisn}##${[ta, smt, kelas, program, m].join('||')}`);   // Nilai Akhir manual (v42) menggantikan hasil hitung
-      if(ovrNA) h = { ...h, naSistem:h.na, na:Number(ovrNA.nilai), naManual:ovrNA };
+      const h = hitungMapel(perSiswaMapel.get(s.nisn+'||'+m) || [], manEfektif(`${s.nisn}##${[ta, smt, kelas, program, m].join('||')}`), kkmMapel[j], katEfektif(`${s.nisn}##${[ta, smt, kelas, program, m].join('||')}`), mapelNonUjian(m));
       return { ...h, kkm:kkmMapel[j], tuntas: h.na==null ? null : h.na>=kkmMapel[j] };
     });
     const dihitung = mapelFilter ? nilai : nilai.filter((_,j)=>!mapelJurusanLain(s.nisn, { program, kelas, ta, mapel:mapel[j] }));
@@ -13375,7 +13230,7 @@ function tampilkanLeger(){
     ${s.nilai.map(n=>L.kolom.map((k,ix)=>{
       const v = k==='na' ? n.na : n[k];
       const merah = k==='na' && n.tuntas===false;
-      return `<td style="${ix===0?'border-left:1px solid var(--line);':''}${merah?'color:#b3261e;background:#FBEEEC;':''}">${k==='na'?`<b>${cel(v)}</b>${tandaKat(n,'na')}${n.naManual ? ' <sup title="Nilai Akhir diubah manual" style="color:#6b2fb3;font-weight:700;">✎</sup>' : ''}`:cel(v)+tandaKat(n,k)+tandaRem(n,k)}</td>`;
+      return `<td style="${ix===0?'border-left:1px solid var(--line);':''}${merah?'color:#b3261e;background:#FBEEEC;':''}">${k==='na'?`<b>${cel(v)}</b>${tandaKat(n,'na')}`:cel(v)+tandaKat(n,k)+tandaRem(n,k)}</td>`;
     }).join('')).join('')}
     <td><b>${cel(s.jumlah)}</b></td><td><b>${cel(s.rata)}</b></td><td>${s.peringkat||'-'}</td>
     <td>${s.catatan&&s.catatan.sikap?esc2(s.catatan.sikap):'-'}</td><td>${s.catatan&&s.catatan.hadir!=null?s.catatan.hadir:'-'}</td><td>${s.catatan?s.catatan.sakit:'-'}</td><td>${s.catatan?s.catatan.izin:'-'}</td><td>${s.catatan?s.catatan.alpa:'-'}</td>
