@@ -1679,7 +1679,8 @@ nav.sidebar.mencari .subjudul{display:none;}
           <select id="rn-filter-lengkap" style="max-width:260px;" title="Berlaku untuk Cetak Rapor Semester; syarat rapor tetap diperiksa"><option value="">Cetak: semua siswa</option><option value="lengkap">Cetak: hanya yang nilainya lengkap</option></select>
           <select id="rn-filter-kkm" style="max-width:300px;" title="Siswa yang rata-rata Nilai Akhirnya di bawah KKM tidak ikut tercetak, kecuali Anda memilihnya sendiri saat dicetak"><option value="kkm" selected>Rata-rata: hanya yang minimal KKM</option><option value="">Rata-rata: semua (termasuk di bawah KKM)</option></select>
           <button class="btn" onclick="cetakRaporSemester()" title="Satu siswa; pilih 'Semua siswa' untuk mencetak satu kelas sekaligus">🖨 Cetak Rapor Semester</button>
-          <button class="btn outline" onclick="bukaSerahTerimaRapor()" title="Berita Acara & Daftar Serah Terima untuk seluruh siswa yang dimuat di menu Cetak Rapor Semester (dengan filter)">📋 Serah Terima Rapor</button>
+          <button class="btn outline" onclick="pilihCetakRaporRN()" title="Centang beberapa siswa dalam satu kelas untuk dicetak sekaligus">☑ Pilih Siswa &amp; Cetak</button>
+          <button class="btn outline" onclick="bukaSerahTerimaRapor()" title="Berita Acara & Daftar Serah Terima, otomatis dari rapor yang sudah dicetak pada semester terpilih">📋 Serah Terima Rapor</button>
         </div>
         <p class="muted" id="rn-info-bobot" style="margin:10px 0 0;"></p>
       </div>
@@ -2063,26 +2064,13 @@ nav.sidebar.mencari .subjudul{display:none;}
         <div class="toolbar" style="margin:0;">
           <button class="btn" onclick="muatNilaiAkhir()">Muat Siswa</button>
           <button class="btn outline" onclick="loadNilaiAkhir()">↻ Muat Ulang Data</button>
-          <button class="btn" onclick="cetakRaporDariNilaiAkhir()" title="Cetak rapor sesuai Kelas, Tahun Ajaran, Semester, dan Siswa di atas (Nilai Akhir manual yang sudah disimpan ikut tercetak)">🖨 Cetak Rapor</button>
-          <button class="btn outline" onclick="serahTerimaDariNilaiAkhir()" title="Berita Acara & Daftar Serah Terima untuk kelas/semester di atas">📋 Serah Terima Rapor</button>
+          <button class="btn outline" onclick="pilihCetakRaporNA()" title="Centang beberapa siswa untuk dicetak rapornya; yang dicetak adalah nilai yang sudah disimpan">☑ Pilih Siswa &amp; Cetak Rapor</button>
         </div>
       </div>
       <div id="na-filter-info" class="muted" style="margin:8px 2px;"></div>
       <div id="na-tabel"></div>
       <div id="na-simpan-bar" class="hidden card">
         <div class="field"><label>Alasan perubahan (wajib, minimal 15 karakter, tercatat bersama pelaksana dan nilai sistem)</label>
-          <select id="na-alasan-pilih" onchange="naPilihAlasan()" style="margin-bottom:6px;">
-            <option value="">— pilih alasan cepat (bisa diedit / ditambah di kolom bawah) —</option>
-            <option>Siswa tidak memenuhi kriteria kelulusan mata pelajaran berdasarkan penilaian guru.</option>
-            <option>Penyesuaian nilai berdasarkan penilaian guru mata pelajaran atas capaian siswa selama semester.</option>
-            <option>Siswa mengikuti program percepatan dan penilaian guru menunjukkan capaian di atas hasil ujian.</option>
-            <option>Nilai ujian tidak mencerminkan kemampuan siswa karena kendala teknis saat pelaksanaan ujian.</option>
-            <option>Siswa mengikuti ujian susulan atau remedial dan nilai disesuaikan dengan hasil akhirnya.</option>
-            <option>Siswa sakit atau berhalangan hadir dengan alasan sah sehingga nilai disesuaikan.</option>
-            <option>Kesalahan input atau perhitungan nilai oleh sistem, nilai dikoreksi sesuai data yang benar.</option>
-            <option>Keputusan rapat dewan guru terkait penetapan nilai akhir siswa.</option>
-            <option value="__lain__">Lainnya (ketik sendiri)</option>
-          </select>
           <textarea id="na-alasan" rows="2" placeholder="mis. Siswa mengikuti program percepatan dan penilaian guru menunjukkan capaian di atas hasil ujian."></textarea></div>
         <button class="btn gold" id="na-simpan-btn" onclick="simpanNilaiAkhir()">💾 Simpan Nilai Akhir</button>
         <span class="muted">Kolom dikosongkan atau disamakan dengan nilai sistem = memakai hasil sistem.</span>
@@ -11291,44 +11279,9 @@ async function muatNilaiAkhir(){
     });
   } finally { naManualMode = lama; }
   tabel.innerHTML = (naBoleh() ? htmlPanelNA() : '') + (c.mapel===IN_SEMUA ? htmlNASemua(c) : htmlNASatu(c));
-  naEl('na-alasan').value = ''; naEl('na-alasan-pilih').value = '';
+  naEl('na-alasan').value = '';
   bar.classList.toggle('hidden', !naBoleh());
   if(naBoleh()) naGantiAturanOto();
-}
-// ---------- Cetak Rapor langsung dari menu Nilai Akhir (Ubah Manual) ----------
-// Menyelaraskan filter menu Raport Siswa (rn-*) dengan pilihan di sini, lalu memakai alur Cetak Rapor Semester yang sama.
-// Nilai Akhir manual yang sudah disimpan otomatis dipakai rapor (susunNilaiSiswa membaca naManualMap).
-function naSelaraskanRapor(){
-  const c = { kelas:naEl('na-kelas').value, ta:naEl('na-ta').value, smt:naEl('na-smt').value, siswa:naEl('na-siswa').value };
-  if(!naEl('na-program').value || !c.kelas || !c.ta || !c.smt){ alert('Pilih Jenjang, Kelas, Tahun Ajaran, dan Semester dulu.'); return null; }
-  if(!dataNilaiSiap){ alert('Data nilai belum termuat. Klik "Muat Ulang Data".'); return null; }
-  // Perubahan yang belum disimpan tidak ikut tercetak: beri tahu dulu.
-  if(naCtx && naRoster.length && naBoleh()){
-    try{
-      const p = naKumpulPerubahan(naCtx);
-      if((p.upsert.length || p.hapus.length) && !confirm(`Ada ${p.upsert.length+p.hapus.length} perubahan Nilai Akhir yang belum disimpan. Nilai yang belum disimpan TIDAK ikut tercetak.\n\nTetap lanjut tanpa menyimpan?`)) return null;
-    }catch(e){ /* isian tidak valid: abaikan, simpan akan memberi tahu */ }
-  }
-  const selTa = document.getElementById('rn-ta');
-  if(![...selTa.options].some(o=>o.value===c.ta)) selTa.innerHTML = '<option value="">Semua Tahun Ajaran</option>' + opsiTahunAjaranNilai().map(t=>`<option>${esc2(t)}</option>`).join('');
-  selTa.dataset.diatur = '1'; selTa.value = c.ta;
-  document.getElementById('rn-smt').value = c.smt;
-  document.getElementById('rn-kelas').value = c.kelas;
-  document.getElementById('rn-jur').value = '';
-  document.getElementById('rn-cari').value = '';
-  saringPickerSiswa('rn');
-  const sel = document.getElementById('rn-siswa');
-  sel.value = (c.siswa && [...sel.options].some(o=>o.value===c.siswa)) ? c.siswa : SEMUA_SISWA;
-  if(!sel.value){ alert('Tidak ada siswa pada kelas ini.'); return null; }
-  try{ renderRekapNilai(); }catch(e){}
-  return c;
-}
-function cetakRaporDariNilaiAkhir(){ if(naSelaraskanRapor()) return cetakRaporSemester(); }
-function serahTerimaDariNilaiAkhir(){ if(naSelaraskanRapor()) return bukaSerahTerimaRapor(); }
-function naPilihAlasan(){
-  const v = naEl('na-alasan-pilih').value, t = naEl('na-alasan');
-  t.value = v==='__lain__' ? '' : v;   // pilihan cepat mengisi kolom alasan; tetap bisa diedit sebelum disimpan
-  t.focus();
 }
 // ---------- ISI OTOMATIS ----------
 // Hanya mengisi kolom Manual (hijau) berdasarkan nilai sistem; tidak menyimpan apa pun. Periksa dulu, isi alasan, lalu Simpan.
@@ -12933,6 +12886,64 @@ async function cetakRaporSemester(){
   bukaDokumenRapor(win, `Rapor - ${s?s.nama:nisn} - ${labelSmt(smt)} ${ta}`, `<div class="halaman">${isi}</div>`);
   catatRaporTercetak([{ nisn, nama:s?s.nama:'', kelas:kelCek, program:progCek }], ta, smt);
 }
+// ---------- CHECKLIST CETAK RAPOR (pilih lebih dari satu siswa) ----------
+async function pilihCetakRaporRN(){
+  const ta = document.getElementById('rn-ta').value, smt = document.getElementById('rn-smt').value;
+  const kelas = document.getElementById('rn-kelas').value;
+  if(!kelas) return alert('Pilih Kelas dulu.');
+  if(!ta || !smt) return alert('Pilih Tahun Ajaran dan Semester dulu (rapor dicetak per semester).');
+  if(!dataNilaiSiap) return alert('Data nilai belum termuat. Klik "Muat Ulang Data".');
+  const daftar = daftarPickerSiswa('rn').filter(s=>susunNilaiSiswa(s.nisn, ta, smt).length || (!s.nonaktif && s.kelasRomawi && s.programLabel));
+  const satu = document.getElementById('rn-siswa').value;
+  bukaChecklistRapor(daftar, ta, smt, kelas, satu);
+}
+async function pilihCetakRaporNA(){
+  const program = naEl('na-program').value, kelas = naEl('na-kelas').value, ta = naEl('na-ta').value, smt = naEl('na-smt').value;
+  if(!program || !kelas || !ta || !smt) return alert('Pilih Jenjang, Kelas, Tahun Ajaran, dan Semester dulu.');
+  if(!await siapkanDataNilai()) return;
+  const daftar = daftarSiswaNilai.filter(x=>!x.nonaktif && x.kelasRomawi===kelas && x.programLabel===program);
+  bukaChecklistRapor(daftar, ta, smt, kelas, naEl('na-siswa').value);
+}
+function bukaChecklistRapor(daftar, ta, smt, kelas, awal){
+  if(!daftar.length) return alert('Tidak ada siswa pada Kelas '+kelas+'.');
+  const info = daftar.map(s=>{
+    const kurang = hanyaRaporLengkap() && mapelBelumBernilai(s.nisn, ta, smt).length>0;
+    const bawah = raporMinKkm() && rataDiBawahKkm(rataRaporSiswa(s.nisn, ta, smt));
+    return { s, kurang, bawah };
+  });
+  const m = document.createElement('div'); m.className = 'modal-bg';
+  m.innerHTML = `<div class="modal" style="max-width:560px;"><h3 style="margin-top:0;">Pilih siswa yang dicetak rapornya</h3>
+    <p class="muted" style="margin:0 0 8px;">Kelas ${esc2(kelas)} &bull; ${esc2(labelSmt(smt))} ${esc2(ta)}</p>
+    <input type="text" id="cr-cari" placeholder="Cari nama atau NISN..." style="margin-bottom:8px;">
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><input type="checkbox" id="cr-semua" style="width:auto;"> Pilih semua yang tampil</label>
+    <div style="max-height:300px;overflow:auto;border:1px solid var(--line);padding:8px 12px;margin-bottom:8px;">${info.map(x=>`<label class="cr-baris" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="cr-cb" data-nisn="${esc2(x.s.nisn)}" data-bawah="${x.bawah?1:''}" style="width:auto;margin-top:3px;"${x.kurang?' disabled':(x.s.nisn===awal?' checked':'')}><span><b>${esc2(x.s.nama)}</b> <span class="muted">${esc2(x.s.nisn)}</span>${x.kurang?'<br><span style="color:#b3261e;">nilai belum lengkap, tidak bisa dicetak</span>':x.bawah?'<br><span style="color:#b3261e;">rata-rata di bawah KKM, centang satu per satu bila tetap dicetak</span>':''}</span></label>`).join('')}</div>
+    <p id="cr-jumlah" style="margin:0 0 10px;font-weight:600;"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn gold" id="cr-ok">🖨 Cetak yang dipilih</button><button class="btn outline" id="cr-batal">Batal</button></div></div>`;
+  document.body.appendChild(m);
+  const semuaCb = [...m.querySelectorAll('.cr-cb')];
+  const hitung = ()=>{ m.querySelector('#cr-jumlah').textContent = semuaCb.filter(c=>c.checked).length + ' siswa dipilih'; };
+  semuaCb.forEach(c=>c.onchange = hitung);
+  m.querySelector('#cr-cari').oninput = e=>{
+    const q = e.target.value.trim().toLowerCase();
+    m.querySelectorAll('.cr-baris').forEach(b=>b.style.display = b.textContent.toLowerCase().includes(q) ? 'flex' : 'none');
+    m.querySelector('#cr-semua').checked = false;
+  };
+  m.querySelector('#cr-semua').onchange = e=>{
+    semuaCb.forEach(c=>{
+      if(c.disabled || c.closest('.cr-baris').style.display==='none') return;
+      if(!e.target.checked) c.checked = false; else if(!c.dataset.bawah) c.checked = true;
+    });
+    hitung();
+  };
+  m.querySelector('#cr-batal').onclick = ()=>m.remove();
+  m.querySelector('#cr-ok').onclick = ()=>{
+    const pilih = new Set(semuaCb.filter(c=>c.checked).map(c=>c.dataset.nisn));
+    if(!pilih.size) return alert('Centang minimal satu siswa.');
+    m.remove();
+    cetakRaporDaftar(daftar.filter(s=>pilih.has(s.nisn)), ta, smt, kelas, true);
+  };
+  hitung();
+}
 // Rapor SEMUA siswa pada kelas terpilih: satu dokumen, satu halaman per siswa (Cetak / Simpan PDF).
 async function cetakRaporSemesterSemua(){
   const ta = document.getElementById('rn-ta').value, smt = document.getElementById('rn-smt').value;
@@ -12941,6 +12952,10 @@ async function cetakRaporSemesterSemua(){
   if(!dataNilaiSiap) return alert('Data nilai belum termuat. Klik "Muat Ulang Data".');
   let daftar = daftarPickerSiswa('rn').filter(s=>susunNilaiSiswa(s.nisn, ta, smt).length || (!s.nonaktif && s.kelasRomawi && s.programLabel));
   if(!daftar.length) return alert('Tidak ada siswa aktif pada Kelas '+kelas+'.');
+  await cetakRaporDaftar(daftar, ta, smt, kelas, false);
+}
+// dariChecklist: siswa sudah dicentang sendiri, jadi tidak ditanya lagi soal KKM.
+async function cetakRaporDaftar(daftar, ta, smt, kelas, dariChecklist){
   if(hanyaRaporLengkap()){
     const cek = daftar.map(s=>({ s, kurang:mapelBelumBernilai(s.nisn, ta, smt) }));
     const tidak = cek.filter(x=>x.kurang.length);
@@ -12950,7 +12965,7 @@ async function cetakRaporSemesterSemua(){
     if(tidak.length && !confirm(`${daftar.length} siswa nilainya lengkap. ${tidak.length} siswa tidak dicetak:\n\n${rinci}\n\nLanjutkan?`)) return;
   }
   // Rata-rata di bawah KKM: otomatis tidak dicetak, kecuali dipilih sendiri.
-  if(raporMinKkm()){
+  if(raporMinKkm() && !dariChecklist){
     const bawah = daftar.map(sw=>({ s:sw, ...rataRaporSiswa(sw.nisn, ta, smt) })).filter(rataDiBawahKkm);
     if(bawah.length){
       const ikut = await pilihCetakDiBawahKkm(bawah, daftar.length-bawah.length);
@@ -12986,8 +13001,8 @@ async function cetakRaporSemesterSemua(){
   }catch(err){ win.close(); alert('Gagal menyiapkan rapor: '+err.message); }
 }
 // ---------- SERAH TERIMA RAPOR ----------
-// Catatan cetak (rapor_cetak_log) tetap disimpan, tetapi Berita Acara & Daftar Serah Terima kini memuat seluruh
-// siswa yang dimuat di menu Cetak Rapor Semester (lihat bukaSerahTerimaRapor). Pencatatan terjadi saat
+// Setiap rapor yang dicetak dicatat (tabel rapor_cetak_log, migrasi-v45). Berita Acara & Daftar Serah Terima
+// hanya memuat siswa yang tercatat tercetak pada tahun ajaran + semester terpilih. Pencatatan terjadi saat
 // tombol Cetak ditekan (browser tidak bisa memastikan kertas benar-benar keluar dari printer).
 let raporLogAda = true;
 async function catatRaporTercetak(daftar, ta, smt){
@@ -13061,83 +13076,47 @@ function htmlDaftarSerahTerimaRapor(k, ta, smt){
     <div>${esc2(kota)}, ${TITIK(26)} ${new Date().getFullYear()}<br>Petugas/Wali Kelas<br><br><br><br>(${k.wali ? esc2(k.wali) : TITIK(34)})</div></div></div>`;
 }
 
-// Daftar siswa Serah Terima = seluruh siswa yang dimuat di menu Cetak Rapor Semester (Raport Siswa) pada
-// tahun ajaran + semester terpilih, bukan lagi dari catatan cetak. Filter di jendela ini sama dengan menu
-// Raport Siswa (Kelas, Peminatan, Cari, Pilih Siswa) ditambah filter cetak (nilai lengkap, rata-rata KKM).
 async function bukaSerahTerimaRapor(){
   const ta = document.getElementById('rn-ta').value, smt = document.getElementById('rn-smt').value;
+  const kelas = document.getElementById('rn-kelas').value;
   if(!ta || !smt) return alert('Pilih Tahun Ajaran dan Semester dulu.');
-  if(!dataNilaiSiap) return alert('Data nilai belum termuat. Klik "Muat Ulang Data".');
-  const salinOpsi = id => document.getElementById(id).innerHTML;
+  const { data, error } = await supa.from('rapor_cetak_log').select('nisn,nama,kelas,program,dicetak_at')
+    .eq('tahun_ajaran', ta).eq('semester', smt).order('program').order('kelas').order('nama').limit(5000);
+  if(error){
+    return alert(/rapor_cetak_log|relation|schema cache/i.test(error.message||'')
+      ? 'Tabel catatan cetak rapor belum ada. Jalankan migrasi-v45-rapor-cetak-log.sql di Supabase SQL Editor, lalu cetak rapor seperti biasa (otomatis tercatat).'
+      : 'Gagal memuat catatan cetak rapor: '+error.message);
+  }
+  let list = (data||[]).filter(r=>!kelas || r.kelas===kelas);
+  if(!list.length) return alert(`Belum ada rapor yang tercatat tercetak untuk ${labelSmt(smt)} ${ta}${kelas?' Kelas '+kelas:''}.\n\nRapor tercatat otomatis setiap kali tombol "Cetak Rapor Semester" dipakai. Cetak rapornya dulu, lalu buka menu ini lagi.`);
+  const ringkas = {}; list.forEach(r=>{ const k = `${jenjangPaket(r.program)} Kelas ${r.kelas||'-'}`; ringkas[k] = (ringkas[k]||0)+1; });
   const m = document.createElement('div'); m.className = 'modal-bg';
-  m.innerHTML = `<div class="modal" style="max-width:520px;"><h3 style="margin-top:0;">Serah Terima Rapor</h3>
-    <p class="muted" style="margin-top:0;">${esc2(labelSmt(smt))} ${esc2(ta)} &bull; memuat seluruh siswa seperti di menu Cetak Rapor Semester. Saring bila perlu:</p>
-    <div class="field"><label>Kelas</label><select id="st-kelas">${salinOpsi('rn-kelas')}</select></div>
-    <div class="field"><label>Peminatan (Paket C)</label><select id="st-jur">${salinOpsi('rn-jur')}</select></div>
-    <div class="field"><label>Cari Siswa (nama / NISN)</label><input type="text" id="st-cari" placeholder="Ketik nama atau NISN..."></div>
-    <div class="field"><label>Pilih Siswa</label><select id="st-siswa"></select></div>
-    <div class="field"><label>Saring seperti cetak rapor</label>
-      <select id="st-lengkap"><option value="">Semua siswa</option><option value="lengkap">Hanya yang nilainya lengkap</option></select>
-      <select id="st-kkm" style="margin-top:6px;"><option value="">Rata-rata: semua (termasuk di bawah KKM)</option><option value="kkm">Rata-rata: hanya yang minimal KKM</option></select></div>
-    <p id="st-info" class="muted" style="margin:6px 0;"></p>
+  m.innerHTML = `<div class="modal" style="max-width:480px;"><h3 style="margin-top:0;">Serah Terima Rapor</h3>
+    <p class="muted" style="margin-top:0;">${esc2(labelSmt(smt))} ${esc2(ta)} &bull; <b>${list.length}</b> siswa yang rapornya sudah dicetak:</p>
+    <ul style="margin:0 0 10px 18px;padding:0;">${Object.entries(ringkas).map(([k,n])=>`<li>${esc2(k)}: ${n} siswa</li>`).join('')}</ul>
     <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="st-daftar" checked style="width:auto;"> Daftar Serah Terima (satu lembar per kelas, ada kolom tanda tangan orang tua)</label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:6px;"><input type="checkbox" id="st-ba" checked style="width:auto;"> Berita Acara (satu lembar per siswa, nama sudah terisi)</label>
     <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn gold" data-a="ok">Buat Dokumen</button><button class="btn outline" data-a="batal">Batal</button></div></div>`;
   document.body.appendChild(m);
-  const q = id => m.querySelector('#'+id);
-  q('st-kelas').value = document.getElementById('rn-kelas').value;
-  q('st-jur').value = document.getElementById('rn-jur').value;
-  q('st-cari').value = document.getElementById('rn-cari').value;
-  // Siswa yang dimuat menu Cetak Rapor Semester (sama dengan cetakRaporSemesterSemua), disaring oleh Kelas/Peminatan/Cari.
-  const dasar = () => {
-    const kw = q('st-cari').value.trim().toLowerCase(), kl = q('st-kelas').value, jr = q('st-jur').value;
-    return daftarSiswaNilai.filter(s=>(!kl || s.kelasRomawi===kl) && (!jr || jurusanSiswaBU(s)===jr) &&
-        (!kw || String(s.nama).toLowerCase().includes(kw) || String(s.nisn).toLowerCase().includes(kw)))
-      .filter(s=>susunNilaiSiswa(s.nisn, ta, smt).length || (!s.nonaktif && s.kelasRomawi && s.programLabel));
-  };
-  const isiPilihSiswa = () => {
-    const sel = q('st-siswa'), prev = sel.value, list = dasar();
-    sel.innerHTML = `<option value="">★ Semua siswa (${list.length} siswa)</option>` + list.map(s=>`<option value="${esc2(s.nisn)}">${esc2(s.nama)} (${esc2(s.nisn)})</option>`).join('');
-    if(list.some(s=>s.nisn===prev)) sel.value = prev;
-  };
-  const terpilih = () => {
-    let list = dasar();
-    const satu = q('st-siswa').value;
-    if(satu) list = list.filter(s=>s.nisn===satu);
-    if(q('st-lengkap').value==='lengkap') list = list.filter(s=>!mapelBelumBernilai(s.nisn, ta, smt).length);
-    if(q('st-kkm').value==='kkm') list = list.filter(s=>!rataDiBawahKkm(rataRaporSiswa(s.nisn, ta, smt)));
-    return list;
-  };
-  const perbarui = () => { q('st-info').innerHTML = `<b>${terpilih().length}</b> siswa akan dimuat di dokumen serah terima.`; };
-  ['st-kelas','st-jur'].forEach(id=>q(id).onchange = ()=>{ isiPilihSiswa(); perbarui(); });
-  q('st-cari').oninput = ()=>{ isiPilihSiswa(); perbarui(); };
-  ['st-siswa','st-lengkap','st-kkm'].forEach(id=>q(id).onchange = perbarui);
-  isiPilihSiswa(); perbarui();
   m.querySelector('[data-a="batal"]').onclick = ()=>m.remove();
   m.querySelector('[data-a="ok"]').onclick = async ()=>{
-    const pakaiDaftar = q('st-daftar').checked, pakaiBa = q('st-ba').checked;
+    const pakaiDaftar = m.querySelector('#st-daftar').checked, pakaiBa = m.querySelector('#st-ba').checked;
     if(!pakaiDaftar && !pakaiBa) return alert('Pilih minimal satu dokumen.');
-    const daftar = terpilih();
-    if(!daftar.length) return alert('Tidak ada siswa yang sesuai dengan filter.');
     m.remove();
     const win = window.open('', '_blank');
     if(!win) return alert('Pop-up diblokir browser. Izinkan pop-up untuk mencetak.');
     win.document.write('<p style="font-family:sans-serif;padding:20px;">Menyiapkan dokumen serah terima...</p>');
     try{
-      const ekstra = await crAmbilExtra(daftar.map(s=>s.nisn));
+      const ekstra = await crAmbilExtra(list.map(r=>r.nisn));
       const ambilWali = pembuatTtdWali();
-      const info = daftar.map(s=>{ const r = susunNilaiSiswa(s.nisn, ta, smt)[0];
-        return { s, kelas:r?r.kelas:s.kelasRomawi, program:r?r.program:s.programLabel }; });
       const waliKelas = new Map();
-      for(let i=0;i<info.length;i+=5){
-        await Promise.all(info.slice(i,i+5).map(async x=>{
-          try{ const t = await ambilWali(x.kelas, x.s.nisn); waliKelas.set(x.s.nisn, t && t.nama ? t.nama : ''); }catch(e){ waliKelas.set(x.s.nisn, ''); }
+      for(let i=0;i<list.length;i+=5){
+        await Promise.all(list.slice(i,i+5).map(async r=>{
+          try{ const t = await ambilWali(r.kelas, r.nisn); waliKelas.set(r.nisn, t && t.nama ? t.nama : ''); }catch(e){ waliKelas.set(r.nisn, ''); }
         }));
       }
-      const urut = (a,b)=>String(a||'').localeCompare(String(b||''), 'id', { numeric:true });
-      const siswa = info.map(x=>{ const ex = ekstra.get(x.s.nisn)||{};
-        return { nisn:x.s.nisn, nama:x.s.nama||x.s.nisn, kelas:x.kelas, program:x.program, ortu:ex.nama_ayah||ex.nama_ibu||'', wali:waliKelas.get(x.s.nisn)||'' }; })
-        .sort((a,b)=>urut(a.program,b.program) || urut(a.kelas,b.kelas) || urut(a.nama,b.nama));
+      const siswa = list.map(r=>{ const ex = ekstra.get(r.nisn)||{}; const s = daftarSiswaNilai.find(x=>x.nisn===r.nisn);
+        return { nisn:r.nisn, nama:(s&&s.nama)||r.nama||r.nisn, kelas:r.kelas, program:r.program, ortu:ex.nama_ayah||ex.nama_ibu||'', wali:waliKelas.get(r.nisn)||'' }; });
       const kelompok = []; siswa.forEach(x=>{ let g = kelompok.find(k=>k.program===x.program && k.kelas===x.kelas); if(!g){ g = { program:x.program, kelas:x.kelas, wali:x.wali, siswa:[] }; kelompok.push(g); } g.siswa.push(x); });
       const bagian = [];
       if(pakaiDaftar) kelompok.forEach(k=>bagian.push(htmlDaftarSerahTerimaRapor(k, ta, smt)));
