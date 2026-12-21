@@ -1751,10 +1751,12 @@ nav.sidebar.mencari .subjudul{display:none;}
         <div class="grid3">
           <div class="field"><label>Semester</label>
             <select id="pr-smt"><option value="Ganjil">Semester 1 (Ganjil)</option><option value="Genap">Semester 2 (Genap)</option></select></div>
-          <div></div><div></div>
+          <div class="field"><label>Peminatan (Kelas XI &amp; XII)</label>
+            <select id="pr-jur" onchange="tampilkanPeringkat()" title="Kelas XI dan XII diperingkat terpisah untuk IPA dan IPS"><option value="">IPA &amp; IPS (dipisah)</option><option value="IPA">Hanya IPA</option><option value="IPS">Hanya IPS</option></select></div><div></div>
         </div>
         <div class="toolbar" style="margin:0;">
           <button class="btn" onclick="tampilkanPeringkat()">Tampilkan Peringkat</button>
+          <button class="btn" onclick="rekapPeringkat10()" title="Rekap peringkat 1 sampai 10 dalam jendela yang bisa ditutup atau dicetak">🏆 Rekap Peringkat 1–10</button>
           <button class="btn gold" onclick="unduhPeringkat()">⬇ Unduh Excel</button>
           <button class="btn outline" onclick="loadPeringkat()">↻ Muat Ulang Data</button>
         </div>
@@ -13284,6 +13286,10 @@ async function loadPeringkat(){
   const smt = document.getElementById('pr-smt');
   if(!smt.dataset.diatur){ smt.value = semesterBerjalan(); smt.dataset.diatur = '1'; }
 }
+// Kelas XI & XII selalu diperingkat terpisah per peminatan (IPA / IPS); siswa tanpa peminatan di kelompok tersendiri.
+const PR_TANPA_JUR = 'Belum ada peminatan';
+const prJurusan = (nisn, kelas) => { if(!kelasBerjurusan(kelas)) return ''; const s = daftarSiswaNilai.find(x=>x.nisn===nisn); return (s && jurusanSiswaBU(s)) || PR_TANPA_JUR; };
+const prUrutKelompok = (a, b) => { const o = k => k==='IPA' ? 0 : k==='IPS' ? 1 : k===PR_TANPA_JUR ? 3 : 2; return o(a)-o(b); };
 function bangunPeringkat(){
   const program = document.getElementById('pr-program').value, kelas = document.getElementById('pr-kelas').value;
   const ta = document.getElementById('pr-ta').value, smt = document.getElementById('pr-smt').value;
@@ -13293,17 +13299,18 @@ function bangunPeringkat(){
   daftarSiswaNilai.filter(s=>!s.nonaktif && s.kelasRomawi===kelas && s.programLabel===program).forEach(s=>roster.set(s.nisn, s.nama));
   nilaiArsip.filter(r=>r.program===program && r.kelas===kelas && r.ta===ta && r.smt===smt).forEach(r=>{ if(!roster.has(r.siswa_nisn)) roster.set(r.siswa_nisn, r.siswa_nama || r.siswa_nisn); });
   naManualBaris.filter(r=>r.program===program && r.kelas===kelas && r.tahun_ajaran===ta && r.semester===smt).forEach(r=>{ if(!roster.has(r.siswa_nisn)) roster.set(r.siswa_nisn, r.siswa_nama || r.siswa_nisn); });
-  const baris = [...roster.entries()].map(([nisn, nama])=>{
+  const filterJur = kelasBerjurusan(kelas) ? (document.getElementById('pr-jur').value || '') : '';
+  const baris = [...roster.entries()].filter(([nisn])=>!filterJur || prJurusan(nisn, kelas)===filterJur).map(([nisn, nama])=>{
     const rows = susunNilaiSiswa(nisn, ta, smt).filter(r=>r.kelas===kelas && r.program===program && !mapelJurusanLain(nisn, r));
     const nas = rows.map(r=>r.na).filter(x=>x!=null);
-    return { nisn, nama, jurusan:jurusanPeringkat(nisn, kelas, ta), jumlah:nas.length ? nas.reduce((a,b)=>a+b,0) : null, rata:rataRata(nas),
+    return { nisn, nama, jurusan:prJurusan(nisn, kelas), jumlah:nas.length ? nas.reduce((a,b)=>a+b,0) : null, rata:rataRata(nas),
       jmlMapel:nas.length, belumTuntas:rows.filter(r=>r.tuntas===false).length, diubah:rows.filter(r=>r.naManual).length };
   });
   const kelompok = new Map();
   baris.filter(x=>x.rata!=null).sort((a,b)=>b.rata-a.rata || a.nama.localeCompare(b.nama,'id')).forEach(x=>{ if(!kelompok.has(x.jurusan)) kelompok.set(x.jurusan, []); kelompok.get(x.jurusan).push(x); });
   kelompok.forEach(g=>g.forEach((x,i)=>{ x.peringkat = (i>0 && Math.abs(g[i-1].rata-x.rata)<1e-9) ? g[i-1].peringkat : i+1; x.dari = g.length; }));
-  const urut = [...kelompok.keys()].sort().flatMap(k=>kelompok.get(k));
-  const tanpa = baris.filter(x=>x.rata==null).sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
+  const urut = [...kelompok.keys()].sort(prUrutKelompok).flatMap(k=>kelompok.get(k));
+  const tanpa = baris.filter(x=>x.rata==null).sort((a,b)=>prUrutKelompok(a.jurusan,b.jurusan) || a.nama.localeCompare(b.nama,'id'));
   return { program, kelas, ta, smt, baris:[...urut, ...tanpa], jumlahNilai:urut.length };
 }
 function tampilkanPeringkat(){
@@ -13313,14 +13320,44 @@ function tampilkanPeringkat(){
   if(!P.baris.length){ info.textContent = ''; tabel.innerHTML = '<p class="muted">Belum ada siswa atau nilai untuk kelas dan periode ini.</p>'; return; }
   const adaJur = P.baris.some(x=>x.jurusan), cel = v => v==null ? '<span class="muted">-</span>' : fmtN(v);
   info.innerHTML = `<b>${P.jumlahNilai}</b> siswa berperingkat dari <b>${P.baris.length}</b> siswa &bull; ${esc2(P.program)} Kelas ${esc2(P.kelas)} &bull; ${esc2(labelSmt(P.smt))} ${esc2(P.ta)}` +
+    (adaJur ? ' &bull; peringkat dihitung terpisah per peminatan' : '') +
     (P.baris.some(x=>x.diubah) ? ' &bull; <sup style="color:#7B2CBF;font-weight:700;">✎</sup> = ada Nilai Akhir diubah manual' : '') + (P.baris.length>P.jumlahNilai ? ' &bull; siswa tanpa nilai tidak diperingkat' : '');
-  const body = P.baris.map((x,i)=>{
+  const grup = new Map(); P.baris.forEach(x=>{ if(!grup.has(x.jurusan)) grup.set(x.jurusan, []); grup.get(x.jurusan).push(x); });
+  const tabelGrup = list => `<table style="min-width:max-content;"><thead><tr><th>No</th><th>Peringkat</th><th>Nama Siswa</th><th>NISN</th><th>Jumlah NA</th><th>Rata-rata NA</th><th>Jml Mapel</th><th>Jml &lt; KKM</th></tr></thead><tbody>${list.map((x,i)=>{
     const top = x.peringkat && x.peringkat<=3;
     return `<tr${top?' style="background:#FFF8E6;"':''}><td>${i+1}</td><td style="text-align:center;"><b>${x.peringkat||'-'}</b>${x.peringkat?`<span class="muted" style="font-size:11px;"> / ${x.dari}</span>`:''}</td>
-      <td style="white-space:nowrap;">${esc2(x.nama)}${x.diubah?' <sup style="color:#7B2CBF;font-weight:700;" title="'+x.diubah+' mapel Nilai Akhir diubah manual">✎</sup>':''}</td><td>${esc2(x.nisn)}</td>${adaJur?`<td>${esc2(x.jurusan||'-')}</td>`:''}
-      <td>${cel(x.jumlah)}</td><td><b>${cel(x.rata)}</b></td><td>${x.jmlMapel}</td><td>${x.belumTuntas?`<span style="color:#b3261e;font-weight:600;">${x.belumTuntas}</span>`:'0'}</td></tr>`;
-  }).join('');
-  tabel.innerHTML = `<table style="min-width:max-content;"><thead><tr><th>No</th><th>Peringkat</th><th>Nama Siswa</th><th>NISN</th>${adaJur?'<th>Peminatan</th>':''}<th>Jumlah NA</th><th>Rata-rata NA</th><th>Jml Mapel</th><th>Jml &lt; KKM</th></tr></thead><tbody>${body}</tbody></table>`;
+      <td style="white-space:nowrap;">${esc2(x.nama)}${x.diubah?' <sup style="color:#7B2CBF;font-weight:700;" title="'+x.diubah+' mapel Nilai Akhir diubah manual">✎</sup>':''}</td><td>${esc2(x.nisn)}</td>
+      <td>${cel(x.jumlah)}</td><td><b>${cel(x.rata)}</b></td><td>${x.jmlMapel}</td><td>${x.belumTuntas?`<span style="color:#b3261e;font-weight:600;">${x.belumTuntas}</span>`:'0'}</td></tr>`; }).join('')}</tbody></table>`;
+  tabel.innerHTML = [...grup.entries()].sort((a,b)=>prUrutKelompok(a[0],b[0])).map(([jur, list])=>
+    (jur ? `<h3 style="margin:14px 0 6px;">Peminatan ${esc2(jur==='Belum ada peminatan' ? '— belum ada peminatan' : jur)} <span class="muted" style="font-weight:400;font-size:13px;">(${list.filter(x=>x.peringkat).length} siswa berperingkat)</span></h3>` : '') + tabelGrup(list)).join('');
+}
+// Rekap peringkat 1-10 dalam dialog (bisa ditutup / dicetak). Nilai sama = peringkat sama, jadi baris bisa lebih dari 10.
+function htmlRekap10(P){
+  const grup = new Map();
+  P.baris.filter(x=>x.peringkat && x.peringkat<=10).forEach(x=>{ if(!grup.has(x.jurusan)) grup.set(x.jurusan, []); grup.get(x.jurusan).push(x); });
+  if(!grup.size) return '<p class="muted">Belum ada siswa berperingkat pada kelas dan periode ini.</p>';
+  return [...grup.entries()].sort((a,b)=>prUrutKelompok(a[0],b[0])).map(([jur, list])=>`
+    ${jur ? `<p style="margin:10px 0 4px;"><b>Peminatan ${esc2(jur==='Belum ada peminatan' ? '— belum ada peminatan' : jur)}</b></p>` : ''}
+    <table style="width:100%;border-collapse:collapse;"><thead><tr><th style="width:60px;">Peringkat</th><th>Nama Siswa</th><th>NISN</th><th>Jumlah NA</th><th>Rata-rata NA</th></tr></thead><tbody>
+    ${list.map(x=>`<tr${x.peringkat<=3?' style="background:#FFF8E6;"':''}><td style="text-align:center;"><b>${x.peringkat}</b></td><td>${esc2(x.nama)}${x.diubah?' <sup style="color:#7B2CBF;" title="Ada Nilai Akhir diubah manual">✎</sup>':''}</td><td>${esc2(x.nisn)}</td><td style="text-align:right;">${fmtN(x.jumlah)}</td><td style="text-align:right;"><b>${fmtN(x.rata)}</b></td></tr>`).join('')}
+    </tbody></table>`).join('');
+}
+function rekapPeringkat10(){
+  const P = bangunPeringkat(); if(!P) return;
+  peringkatAktif = P;
+  const judul = `Rekap Peringkat 1–10 &mdash; ${esc2(P.program)} Kelas ${esc2(P.kelas)}`, sub = `${esc2(labelSmt(P.smt))} ${esc2(P.ta)} &bull; ${P.jumlahNilai} siswa berperingkat`;
+  const m = document.createElement('div'); m.className = 'modal-bg';
+  m.innerHTML = `<div class="modal" style="max-width:720px;max-height:88vh;overflow:auto;"><h3 style="margin-top:0;">🏆 ${judul}</h3>
+    <p class="muted" style="margin-top:0;">${sub}</p><div id="pr-rekap-isi">${htmlRekap10(P)}</div>
+    <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn gold" data-a="cetak">🖨 Cetak</button><button class="btn outline" data-a="tutup">Tutup</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('[data-a="tutup"]').onclick = ()=>m.remove();
+  m.addEventListener('click', e=>{ if(e.target===m) m.remove(); });
+  m.querySelector('[data-a="cetak"]').onclick = ()=>{
+    const w = window.open('', '_blank'); if(!w) return alert('Pop-up diblokir browser. Izinkan pop-up untuk mencetak.');
+    w.document.write(`<html><head><title>Rekap Peringkat ${esc2(P.kelas)}</title><style>body{font-family:Arial,sans-serif;margin:24px;} table{border-collapse:collapse;width:100%;font-size:13px;} th,td{border:1px solid #888;padding:5px 8px;} th{background:#eee;} h3{margin:0 0 4px;} .muted{color:#555;}</style></head><body><h3>${judul}</h3><p class="muted">${sub}</p>${htmlRekap10(P)}<script>window.onload=()=>window.print()<\/script></body></html>`);
+    w.document.close();
+  };
 }
 function unduhPeringkat(){
   const P = bangunPeringkat(); if(!P) return;
