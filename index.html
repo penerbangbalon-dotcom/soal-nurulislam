@@ -2044,7 +2044,7 @@ nav.sidebar.mencari .subjudul{display:none;}
     <!-- ===== TAB: NILAI AKHIR (UBAH MANUAL) ===== -->
     <section id="tab-nilaiakhir" class="hidden">
       <h2>Nilai Akhir (Ubah Manual)</h2>
-      <p class="muted">Ganti <b>Nilai Akhir</b> siswa pada mata pelajaran tertentu, naik <b>maupun turun</b>, bila hasil hitung sistem tidak sesuai kenyataan (mis. siswa yang tidak memenuhi kriteria). Nilai yang Anda isi <b>menggantikan</b> Nilai Akhir sebelumnya di Raport, Leger, Transkrip, dan Rekap Nilai, dan mengalahkan katrol. Kolom dikosongkan = kembali memakai hasil sistem. Nilai UH, UTS, dan UAS tidak berubah.</p>
+      <p class="muted">Ganti <b>Nilai Akhir</b> siswa pada mata pelajaran tertentu, naik <b>maupun turun</b>, bila hasil hitung sistem tidak sesuai kenyataan (mis. siswa yang tidak memenuhi kriteria). Nilai yang Anda isi <b>menggantikan</b> Nilai Akhir sebelumnya di Raport, Leger, Transkrip, dan Rekap Nilai, dan mengalahkan katrol. Kolom dikosongkan = kembali memakai hasil sistem. Nilai UH, UTS, dan UAS tidak berubah. <b>Penjaga peringkat:</b> saat disimpan, sistem mengecek apakah perubahan ini mengubah Peringkat 1–3 kelas; bila ya, Anda dapat memilih Lanjutkan, Batasi otomatis, atau Kembali &amp; ubah.</p>
       <div id="na-banner" style="margin-bottom:8px;"></div>
       <div class="card">
         <div class="grid3">
@@ -11305,7 +11305,7 @@ function naGantiAturanOto(){
   naEl('naoto-rumus').textContent = poin ? 'Nilai baru = nilai sistem + poin (bisa negatif untuk menurunkan), dibatasi 0 sampai batas nilai tertinggi. Nilai sistem yang sudah di atas batas tidak diubah.'
     : 'Siswa di bawah KKM dinaikkan menjadi KKM, paling banyak sebesar kenaikan maksimal dan tidak melebihi batas nilai tertinggi. Siswa yang sudah tuntas tidak diubah. Bila kenaikan maksimal belum cukup mencapai KKM, nilainya hanya naik sebesar batas itu.';
 }
-function isiOtomatisNA(){
+async function isiOtomatisNA(){
   const c = naCtx; if(!c) return alert('Klik "Muat Siswa" dulu.');
   const cara = naEl('naoto-cara').value, bawahSaja = naEl('naoto-siapa').value==='bawah', timpa = naEl('naoto-timpa').checked;
   const plafon = Number(naEl('naoto-plafon').value), maks = Number(naEl('naoto-maks').value), poin = Number(naEl('naoto-poin').value);
@@ -11313,6 +11313,7 @@ function isiOtomatisNA(){
   if(cara==='kkm' && (isNaN(maks) || maks<=0)) return alert('Kenaikan maksimal harus lebih dari 0.');
   if(cara==='poin' && (isNaN(poin) || poin<-15 || poin>15 || poin===0)) return alert('Poin harus antara −15 dan +15 dan tidak boleh 0.');
   let terisi = 0, tanpaNilai = 0, tuntasSudah = 0, masihBawah = 0, dilewati = 0;
+  const sebelumIsi = [];   // untuk Batalkan isian otomatis
   naRoster.forEach((s,i)=>naMapelDaftar.forEach((m,k)=>{
     const el = naEl(`na-i-${i}-${k}`); if(!el) return;
     const sis = el.dataset.sistem==='' ? null : Number(el.dataset.sistem), kkm = ambilKKM(c.program, c.kelas, m);
@@ -11324,11 +11325,14 @@ function isiOtomatisNA(){
     else { v = Math.max(0, Math.min(sis+poin, Math.max(plafon, sis))); if(poin>0 && sis>=plafon) v = sis; }
     v = Math.round(v*10)/10;
     if(Math.abs(v-sis)<0.05) return;
+    sebelumIsi.push({ el, value:el.value, bg:el.style.background, hasil:el.dataset.hasil });
     el.value = fmtN(v); el.dataset.hasil = el.value; el.style.background = '#EAF6EA'; terisi++;
   }));
-  alert(`Selesai: ${terisi} nilai terisi otomatis (warna hijau).` + (tanpaNilai ? `\n${tanpaNilai} kombinasi siswa-mapel dilewati karena belum punya nilai sistem.` : '') +
+  const ringkasan = `Selesai: ${terisi} nilai terisi otomatis (warna hijau).` + (tanpaNilai ? `\n${tanpaNilai} kombinasi siswa-mapel dilewati karena belum punya nilai sistem.` : '') +
     (tuntasSudah ? `\n${tuntasSudah} sudah mencapai KKM dan tidak diubah.` : '') + (dilewati ? `\n${dilewati} kolom yang sudah terisi tidak ditimpa.` : '') +
-    (masihBawah ? `\n${masihBawah} nilai masih di bawah KKM karena batas kenaikan maksimal.` : '') + '\n\nPeriksa dan ubah bila perlu, isi alasan, lalu klik Simpan Nilai Akhir.');
+    (masihBawah ? `\n${masihBawah} nilai masih di bawah KKM karena batas kenaikan maksimal.` : '');
+  if(!terisi) return alert(ringkasan);
+  await naRekapSetelahOto(c, ringkasan, sebelumIsi);
 }
 function naInfoManual(ov){ return ov ? `Diubah ${ov.diubah_oleh ? 'oleh '+ov.diubah_oleh+' ' : ''}${ov.updated_at ? 'pada '+String(ov.updated_at).slice(0,10) : ''}. Alasan: ${ov.alasan||'-'}` : ''; }
 function naInput(id, ov, sis, kkm){
@@ -11363,6 +11367,208 @@ function htmlNASemua(c){
   return `<div class="card" style="overflow:auto;max-height:75vh;"><p class="muted" style="margin:0 0 8px;position:sticky;left:0;"><b>Semua mata pelajaran (${naMapelDaftar.length}).</b> Kolom <b>Sistem</b> = Nilai Akhir hasil hitung (termasuk katrol dan remedial, merah bila di bawah KKM). Isi kolom <b>Manual</b> hanya untuk nilai yang ingin diganti.</p>
     <table><thead><tr><th style="${th}" rowspan="2">No</th><th style="${th}left:0;z-index:2;" rowspan="2">Nama Siswa</th>${k1}</tr><tr>${k2}</tr></thead><tbody>${baris}</tbody></table></div>`;
 }
+// ---------- PENJAGA PERINGKAT 1-3 ----------
+// Sebelum disimpan, Nilai Akhir manual disimulasikan ke peringkat kelas (rata-rata Nilai Akhir semua mapel, sama dengan Raport/Leger;
+// kelas XI & XII dipisah per jurusan). Bila susunan Peringkat 1-3 berubah, muncul pilihan: Lanjutkan / Batasi otomatis / Kembali & ubah.
+// "Batasi otomatis" hanya menurunkan nilai manual yang NAIK, secukupnya, supaya siswa itu tidak melampaui batas peringkat yang sudah ada.
+function naKumpulPerubahan(c){
+  const upsert = [], upsertKunci = [], upsertPos = [], hapus = [], hapusKunci = []; let naik = 0, turun = 0;
+  const sekarang = new Date().toISOString(), alasan = naEl('na-alasan').value.trim();
+  for(let i=0;i<naRoster.length;i++){
+    const s = naRoster[i];
+    for(let k=0;k<naMapelDaftar.length;k++){
+      const m = naMapelDaftar[k], el = naEl(`na-i-${i}-${k}`); if(!el) continue;
+      const n = angkaAtauNull(el.value);
+      if(Number.isNaN(n) || (n!=null && (n<0 || n>100))) throw new Error(`Nilai Akhir ${m} untuk ${s.nama} harus angka 0-100.`);
+      const kunci = naKunciMapel(s, c, m), ada = naManualMap.get(kunci);
+      const sis = el.dataset.sistem==='' ? null : Number(el.dataset.sistem);
+      const samaSistem = n!=null && sis!=null && Math.abs(n - sis) < 0.05;
+      if(n==null || samaSistem){ if(ada){ hapus.push(ada.id); hapusKunci.push(kunci); } continue; }   // kosong / sama dengan sistem = pakai hasil sistem
+      if(ada && Number(ada.nilai)===n) continue;                                                        // tidak berubah
+      upsert.push({ siswa_nisn:s.nisn, siswa_nama:s.nama, program:c.program, kelas:c.kelas, tahun_ajaran:c.ta, semester:c.smt, mapel_nama:m, nilai:n, nilai_sistem:sis, alasan, updated_at:sekarang });
+      upsertKunci.push(kunci); upsertPos.push({ i, k });
+      if(sis!=null){ if(n>sis) naik++; else turun++; }
+    }
+  }
+  return { upsert, upsertKunci, upsertPos, hapus, hapusKunci, naik, turun };
+}
+function naMapPending(p){
+  const m = new Map(naManualMap);
+  p.hapusKunci.forEach(k=>m.delete(k));
+  p.upsert.forEach((r,i)=>m.set(p.upsertKunci[i], { ...(m.get(p.upsertKunci[i])||{}), siswa_nisn:r.siswa_nisn, nilai:r.nilai }));
+  return m;
+}
+function naRataSiswaDenganMap(nisn, c, map){
+  const lama = naManualMap; naManualMap = map;
+  try{
+    const nas = susunNilaiSiswa(nisn, c.ta, c.smt).filter(r=>r.kelas===c.kelas && r.program===c.program && !mapelJurusanLain(nisn, r)).map(r=>r.na).filter(x=>x!=null);
+    return nas.length ? rataRata(nas) : null;
+  } finally { naManualMap = lama; }
+}
+// Peringkat seluruh kelas (bukan hanya siswa yang sedang tampil). map = Nilai Akhir manual yang dipakai (null = data tersimpan).
+function naPeringkatKelas(c, map){
+  const lama = naManualMap; if(map) naManualMap = map;
+  try{
+    const grup = new Map();
+    daftarSiswaNilai.filter(s=>!s.nonaktif && s.kelasRomawi===c.kelas && s.programLabel===c.program).forEach(s=>{
+      const nas = susunNilaiSiswa(s.nisn, c.ta, c.smt).filter(r=>r.kelas===c.kelas && r.program===c.program && !mapelJurusanLain(s.nisn, r)).map(r=>r.na).filter(x=>x!=null);
+      if(!nas.length) return;
+      const g = jurusanPeringkat(s.nisn, c.kelas, c.ta);
+      if(!grup.has(g)) grup.set(g, []);
+      grup.get(g).push({ nisn:s.nisn, nama:s.nama, rata:rataRata(nas) });
+    });
+    grup.forEach(g=>{ g.sort((x,y)=>y.rata-x.rata); g.forEach(x=>{ x.peringkat = g.filter(y=>y.rata>x.rata+1e-9).length + 1; }); });
+    return grup;
+  } finally { naManualMap = lama; }
+}
+function naBandingTop3(r0, r1){
+  const hasil = [], sig = g => g.filter(x=>x.peringkat<=3).map(x=>x.peringkat+':'+x.nisn).sort().join(',');
+  new Set([...r0.keys(), ...r1.keys()]).forEach(kel=>{
+    const a = r0.get(kel)||[], b = r1.get(kel)||[];
+    if(sig(a)!==sig(b)) hasil.push({ jurusan:kel, sebelum:a.filter(x=>x.peringkat<=3), sesudah:b.filter(x=>x.peringkat<=3) });
+  });
+  return hasil;
+}
+// Batasi nilai manual yang NAIK agar siswa tidak melampaui batas peringkatnya semula:
+// peringkat >3 tidak boleh masuk 3 besar; peringkat 2/3 tidak boleh melewati siswa di atasnya; peringkat 1 bebas.
+function naBatasiOtomatis(c, p, r0){
+  const pend = naMapPending(p), ringkas = [];
+  const perNisn = new Map();
+  p.upsert.forEach((r,i)=>{ if(!perNisn.has(r.siswa_nisn)) perNisn.set(r.siswa_nisn, []); perNisn.get(r.siswa_nisn).push(i); });
+  perNisn.forEach((idxList, nisn)=>{
+    let g = null, x0 = null;
+    r0.forEach(arr=>{ const f = arr.find(x=>x.nisn===nisn); if(f){ g = arr; x0 = f; } });
+    if(!g){ g = [...r0.values()][0]; }
+    if(!g || !g.length) return;
+    const top3 = g.filter(x=>x.peringkat<=3);
+    let plafon = Infinity;
+    if(!x0 || x0.peringkat>3) plafon = Math.min(...top3.map(x=>x.rata)) - 0.1;
+    else if(x0.peringkat>1) plafon = Math.min(...g.filter(x=>x.peringkat<x0.peringkat).map(x=>x.rata)) - 0.1;
+    if(x0) plafon = Math.max(plafon, x0.rata);
+    if(!isFinite(plafon)) return;
+    // sel yang naik terhadap nilai efektif saat ini (nilai manual tersimpan, atau nilai sistem)
+    const sel = idxList.map(i=>{
+      const r = p.upsert[i], ada = naManualMap.get(p.upsertKunci[i]);
+      const dasar = ada ? Number(ada.nilai) : (r.nilai_sistem==null ? null : Number(r.nilai_sistem));
+      return { i, r, ada, dasar, target:r.nilai };
+    }).filter(z=>z.dasar==null || z.target>z.dasar);
+    if(!sel.length) return;
+    const nilaiF = (z, f) => z.dasar==null ? (f>=1 ? z.target : null) : z.dasar + (z.target - z.dasar)*f;
+    const rataF = f => {
+      const m = new Map(pend);
+      sel.forEach(z=>{
+        const v = nilaiF(z, f), kunci = p.upsertKunci[z.i];
+        if(v==null || (z.r.nilai_sistem!=null && Math.abs(v - z.r.nilai_sistem)<0.05)) m.delete(kunci);
+        else m.set(kunci, { ...(m.get(kunci)||{}), siswa_nisn:nisn, nilai:v });
+      });
+      return naRataSiswaDenganMap(nisn, c, m);
+    };
+    const r1 = rataF(1);
+    if(r1==null || r1<=plafon+1e-9) return;
+    let f = 0;
+    if(rataF(0)<=plafon+1e-9){ let lo = 0, hi = 1; for(let t=0;t<18;t++){ const mid = (lo+hi)/2; if(rataF(mid)<=plafon+1e-9) lo = mid; else hi = mid; } f = lo; }
+    sel.forEach(z=>{
+      const pos = p.upsertPos[z.i], el = naEl(`na-i-${pos.i}-${pos.k}`); if(!el) return;
+      let v = nilaiF(z, f);
+      if(v!=null){ v = Math.max(z.dasar, Math.floor(v*10+1e-9)/10); }
+      const kembaliSistem = v==null || (z.r.nilai_sistem!=null && Math.abs(v - z.r.nilai_sistem)<0.05 && !z.ada);
+      const tetapLama = z.dasar!=null && Math.abs(v - z.dasar)<0.05;
+      el.value = tetapLama ? (z.ada ? fmtN(Number(z.ada.nilai)) : '') : (kembaliSistem ? '' : fmtN(v));
+      el.style.background = '#FFE9C7';
+      ringkas.push({ nama:z.r.siswa_nama, mapel:z.r.mapel_nama, dari:z.target, ke:(el.value===''? z.r.nilai_sistem : Number(el.value.replace(',','.'))) });
+    });
+  });
+  return ringkas;
+}
+function naDialogPeringkat(rincian, bisaBatasi, nisnDiubah){
+  return new Promise(resolve=>{
+    const f2 = v => v==null ? '-' : (Math.round(v*100)/100).toString();
+    const sel = (x, ref) => x ? `${nisnDiubah.has(x.nisn)?'✎ ':''}${esc2(x.nama)} <span class="muted">(${f2(x.rata)})</span>` : '<span class="muted">-</span>';
+    const blok = rincian.map(g=>{
+      const n = Math.max(g.sebelum.length, g.sesudah.length);
+      const baris = Array.from({length:n}, (_,i)=>{
+        const a = g.sebelum[i], b = g.sesudah[i], beda = !a || !b || a.nisn!==b.nisn;
+        return `<tr style="${beda?'background:#FFF1F0;':''}"><td style="text-align:center;"><b>${(a||b).peringkat}</b></td><td>${sel(a)}</td><td>${sel(b)}</td></tr>`;
+      }).join('');
+      return `${g.jurusan ? `<p style="margin:10px 0 4px;"><b>Jurusan ${esc2(g.jurusan)}</b></p>` : ''}<table style="width:100%;"><thead><tr><th>Peringkat</th><th>Sebelum</th><th>Sesudah disimpan</th></tr></thead><tbody>${baris}</tbody></table>`;
+    }).join('');
+    const bg = document.createElement('div');
+    bg.className = 'modal-bg'; bg.style.zIndex = 9999;
+    bg.innerHTML = `<div class="modal" style="max-width:720px;">
+      <h3 style="margin-top:0;">⚠️ Nilai manual ini mengubah Peringkat 1–3</h3>
+      <p class="muted" style="margin:0 0 6px;">Peringkat dihitung dari rata-rata Nilai Akhir semua mapel (sama dengan Raport dan Leger). Tanda ✎ = siswa yang nilainya Anda ubah. Angka dalam kurung = rata-rata Nilai Akhir.</p>
+      ${blok}
+      <p style="margin:12px 0 4px;"><b>Pilih tindakan:</b></p>
+      <ul class="muted" style="margin:0 0 12px;padding-left:18px;font-size:13px;">
+        <li><b>Lanjutkan</b>: simpan apa adanya, peringkat berubah seperti tabel di atas.</li>
+        ${bisaBatasi ? '<li><b>Batasi otomatis</b>: nilai manual yang naik diturunkan secukupnya sehingga tidak melampaui batas peringkat semula. Hasilnya tampil di tabel dan dicek ulang sebelum disimpan.</li>' : ''}
+        <li><b>Kembali &amp; ubah</b>: batal menyimpan, perbaiki angka sendiri.</li>
+      </ul>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn outline" data-p="ubah">Kembali &amp; ubah</button>
+        <button class="btn outline" data-p="lanjut">Lanjutkan</button>
+        ${bisaBatasi ? '<button class="btn gold" data-p="batasi">Batasi otomatis</button>' : ''}
+      </div></div>`;
+    bg.addEventListener('click', e=>{ const b = e.target.closest('[data-p]'); if(!b) return; bg.remove(); resolve(b.dataset.p); });
+    document.body.appendChild(bg);
+  });
+}
+function naRincianSemua(r0, r1){
+  return [...new Set([...r0.keys(), ...r1.keys()])].map(kel=>({ jurusan:kel, sebelum:(r0.get(kel)||[]).filter(x=>x.peringkat<=3), sesudah:(r1.get(kel)||[]).filter(x=>x.peringkat<=3) }));
+}
+// Rekap peringkat setelah Isi Otomatis: Setuju (biarkan terisi) atau Perbaiki (batasi nilai yang naik agar Peringkat 1-3 tidak berubah).
+function naDialogRekapOto(o){
+  return new Promise(resolve=>{
+    const f2 = v => v==null ? '-' : (Math.round(v*100)/100).toString();
+    const sel = x => x ? `${o.nisnDiubah.has(x.nisn)?'✎ ':''}${esc2(x.nama)} <span class="muted">(${f2(x.rata)})</span>` : '<span class="muted">-</span>';
+    const blok = o.rincian.map(g=>{
+      const n = Math.max(g.sebelum.length, g.sesudah.length);
+      const baris = Array.from({length:n}, (_,i)=>{
+        const a = g.sebelum[i], b = g.sesudah[i], beda = !a || !b || a.nisn!==b.nisn;
+        return `<tr style="${beda?'background:#FFF1F0;':''}"><td style="text-align:center;"><b>${(a||b).peringkat}</b></td><td>${sel(a)}</td><td>${sel(b)}</td><td style="text-align:center;">${beda?'⚠️ berubah':'✓ tetap'}</td></tr>`;
+      }).join('');
+      return `${g.jurusan ? `<p style="margin:10px 0 4px;"><b>Jurusan ${esc2(g.jurusan)}</b></p>` : ''}<table style="width:100%;"><thead><tr><th>Peringkat</th><th>Sebelum</th><th>Sesudah Isi Otomatis</th><th>Status</th></tr></thead><tbody>${baris}</tbody></table>`;
+    }).join('');
+    const bg = document.createElement('div');
+    bg.className = 'modal-bg'; bg.style.zIndex = 9999;
+    bg.innerHTML = `<div class="modal" style="max-width:760px;">
+      <h3 style="margin-top:0;">Rekap Peringkat setelah Isi Otomatis</h3>
+      ${o.ringkasan ? `<p class="muted" style="white-space:pre-line;margin:0 0 8px;font-size:13px;">${esc2(o.ringkasan)}</p>` : ''}
+      <p style="margin:0 0 6px;font-weight:700;color:${o.berubah?'#b3261e':'#1b7a3a'};">${o.berubah ? '⚠️ Isian otomatis ini mengubah susunan Peringkat 1–3.' : '✓ Peringkat 1–3 tidak berubah.'}</p>
+      <p class="muted" style="margin:0 0 6px;font-size:13px;">Peringkat dari rata-rata Nilai Akhir semua mapel (sama dengan Raport dan Leger). ✎ = siswa yang nilainya terisi otomatis. Angka dalam kurung = rata-rata Nilai Akhir.</p>
+      ${blok}
+      ${o.catatan ? `<p style="margin:10px 0 0;font-size:13px;">${esc2(o.catatan)}</p>` : ''}
+      <p class="muted" style="margin:10px 0 12px;font-size:13px;"><b>Setuju</b>: isian dibiarkan, lanjut periksa lalu isi alasan dan klik Simpan. ${o.bisaPerbaiki ? '<b>Perbaiki</b>: nilai yang naik diturunkan secukupnya agar Peringkat 1–3 tetap seperti semula, lalu rekap dicek ulang.' : ''} <b>Batalkan isian otomatis</b>: semua kolom yang terisi dikembalikan seperti semula. Belum ada yang tersimpan sebelum Anda klik Simpan Nilai Akhir.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn outline" data-p="batal" style="margin-right:auto;">Batalkan isian otomatis</button>
+        ${o.bisaPerbaiki ? '<button class="btn outline" data-p="perbaiki">Perbaiki</button>' : ''}
+        <button class="btn gold" data-p="setuju">Setuju</button>
+      </div></div>`;
+    bg.addEventListener('click', e=>{ const b = e.target.closest('[data-p]'); if(!b) return; bg.remove(); resolve(b.dataset.p); });
+    document.body.appendChild(bg);
+  });
+}
+async function naRekapSetelahOto(c, ringkasan, sebelumIsi){
+  try{
+    let p = naKumpulPerubahan(c), catatan = '', bisaPerbaikiLagi = true;
+    const r0 = naPeringkatKelas(c, null);
+    for(let putaran=0; putaran<4; putaran++){
+      const r1 = naPeringkatKelas(c, naMapPending(p));
+      const berubah = naBandingTop3(r0, r1).length>0;
+      const nisnDiubah = new Set([...p.upsert.map(r=>r.siswa_nisn), ...p.hapusKunci.map(k=>k.split('##')[0])]);
+      const pilih = await naDialogRekapOto({ rincian:naRincianSemua(r0, r1), berubah, bisaPerbaiki:berubah && bisaPerbaikiLagi, nisnDiubah, ringkasan, catatan });
+      if(pilih==='batal'){
+        (sebelumIsi||[]).forEach(z=>{ z.el.value = z.value; z.el.style.background = z.bg; if(z.hasil===undefined) delete z.el.dataset.hasil; else z.el.dataset.hasil = z.hasil; });
+        return alert(`Isian otomatis dibatalkan: ${(sebelumIsi||[]).length} kolom dikembalikan seperti sebelum Isi Otomatis.`);
+      }
+      if(pilih!=='perbaiki') return;
+      const ring = naBatasiOtomatis(c, p, r0);
+      p = naKumpulPerubahan(c);
+      if(ring.length) catatan = `Hasil perbaikan: ${ring.length} nilai yang naik diturunkan agar tidak melampaui peringkat semula (sel oranye di tabel).`;
+      else { catatan = 'Tidak ada nilai naik yang dapat dibatasi; perubahan peringkat berasal dari nilai yang turun atau dari nilai yang sudah ada.'; bisaPerbaikiLagi = false; }
+    }
+  }catch(e){ console.error('Rekap peringkat gagal', e); alert(ringkasan); }
+}
 async function simpanNilaiAkhir(){
   if(!naBoleh()) return alert('Hanya Admin / Super Admin yang dapat mengubah Nilai Akhir.');
   const c = ctxNA(); if(!c) return;
@@ -11370,27 +11576,28 @@ async function simpanNilaiAkhir(){
   if(naKunciCtx(c)!==naKunciCtx(naCtx)) return alert(PESAN_CTX_BEDA);
   const alasan = naEl('na-alasan').value.trim();
   if(alasan.length < 15) return alert('Alasan perubahan wajib diisi (minimal 15 karakter).');
-  const upsert = [], hapus = []; let naik = 0, turun = 0;
-  const sekarang = new Date().toISOString();
+  let p;
+  try{ p = naKumpulPerubahan(c); }catch(e){ return alert(e.message); }
+  if(!p.upsert.length && !p.hapus.length) return alert('Tidak ada perubahan untuk disimpan.');
+  // Penjaga Peringkat 1-3 (bila pengecekan gagal, simpan tetap berjalan dengan konfirmasi biasa)
+  let catatanBatas = '';
   try{
-    for(let i=0;i<naRoster.length;i++){
-      const s = naRoster[i];
-      for(let k=0;k<naMapelDaftar.length;k++){
-        const m = naMapelDaftar[k], el = naEl(`na-i-${i}-${k}`); if(!el) continue;
-        const n = angkaAtauNull(el.value);
-        if(Number.isNaN(n) || (n!=null && (n<0 || n>100))) throw new Error(`Nilai Akhir ${m} untuk ${s.nama} harus angka 0-100.`);
-        const ada = naManualMap.get(naKunciMapel(s, c, m));
-        const sis = el.dataset.sistem==='' ? null : Number(el.dataset.sistem);
-        const samaSistem = n!=null && sis!=null && Math.abs(n - sis) < 0.05;
-        if(n==null || samaSistem){ if(ada) hapus.push(ada.id); continue; }   // kosong / sama dengan sistem = pakai hasil sistem
-        if(ada && Number(ada.nilai)===n) continue;                            // tidak berubah
-        upsert.push({ siswa_nisn:s.nisn, siswa_nama:s.nama, program:c.program, kelas:c.kelas, tahun_ajaran:c.ta, semester:c.smt, mapel_nama:m, nilai:n, nilai_sistem:sis, alasan, updated_at:sekarang });
-        if(sis!=null){ if(n>sis) naik++; else turun++; }
-      }
+    const r0 = naPeringkatKelas(c, null);
+    for(let putaran=0; putaran<2; putaran++){
+      const rincian = naBandingTop3(r0, naPeringkatKelas(c, naMapPending(p)));
+      if(!rincian.length) break;
+      const nisnDiubah = new Set([...p.upsert.map(r=>r.siswa_nisn), ...p.hapusKunci.map(k=>k.split('##')[0])]);
+      const pilih = await naDialogPeringkat(rincian, putaran===0, nisnDiubah);
+      if(pilih==='ubah') return;
+      if(pilih==='lanjut') break;
+      const ringkas = naBatasiOtomatis(c, p, r0);
+      p = naKumpulPerubahan(c);
+      catatanBatas = ringkas.length ? `\n\nDibatasi otomatis: ${ringkas.length} nilai manual diturunkan agar tidak melampaui peringkat semula (sel berwarna oranye).` : '';
+      if(!p.upsert.length && !p.hapus.length) return alert('Setelah dibatasi, tidak ada perubahan yang tersisa untuk disimpan.');
     }
-  }catch(e){ return alert(e.message); }
-  if(!upsert.length && !hapus.length) return alert('Tidak ada perubahan untuk disimpan.');
-  if(!confirm(`Simpan perubahan Nilai Akhir?\n\nKelas ${c.kelas} (${c.program}), ${labelSmt(c.smt)} ${c.ta}\nDiubah/ditambah: ${upsert.length}${upsert.length ? ` (naik ${naik}, turun ${turun})` : ''}\nDikembalikan ke nilai sistem: ${hapus.length}\n\nNilai Akhir sebelumnya diganti di Raport, Leger, dan Transkrip.`)) return;
+  }catch(e){ console.error('Cek peringkat gagal', e); }
+  const { upsert, hapus, naik, turun } = p;
+  if(!confirm(`Simpan perubahan Nilai Akhir?\n\nKelas ${c.kelas} (${c.program}), ${labelSmt(c.smt)} ${c.ta}\nDiubah/ditambah: ${upsert.length}${upsert.length ? ` (naik ${naik}, turun ${turun})` : ''}\nDikembalikan ke nilai sistem: ${hapus.length}\n\nNilai Akhir sebelumnya diganti di Raport, Leger, dan Transkrip.${catatanBatas}`)) return;
   const btn = naEl('na-simpan-btn'); btn.disabled = true;
   try{
     let oleh = '';
