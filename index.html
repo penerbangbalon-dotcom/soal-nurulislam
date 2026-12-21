@@ -787,6 +787,7 @@ nav.sidebar.mencari .subjudul{display:none;}
         <div class="item" data-tab="remedial" onclick="showTab('remedial')">Perlu Remedial (di bawah KKM)</div>
         <div class="item" data-tab="leger" onclick="showTab('leger')">Leger Nilai (Excel)</div>
         <div class="item" data-tab="peringkat" onclick="showTab('peringkat')">Peringkat Kelas</div>
+        <div class="item" data-tab="pengperingkat" onclick="showTab('pengperingkat')">Pengaturan Peringkat</div>
         <div class="subjudul">3. Raport &amp; Kenaikan</div>
         <div class="item" data-tab="syaratrapor" onclick="showTab('syaratrapor')">Syarat Rapor</div>
         <div class="item" data-tab="urutmapel" onclick="showTab('urutmapel')">Urutan Mapel Rapor</div>
@@ -1762,6 +1763,34 @@ nav.sidebar.mencari .subjudul{display:none;}
       </div>
       <div id="prk-info" class="muted" style="margin:8px 2px;"></div>
       <div id="prk-tabel" style="overflow:auto;max-height:75vh;"></div>
+    </section>
+
+    <!-- ===== TAB: PENGATURAN PERINGKAT ===== -->
+    <section id="tab-pengperingkat" class="hidden">
+      <h2>Pengaturan Peringkat</h2>
+      <p class="muted">Tentukan peringkat yang diinginkan untuk siswa tertentu; Nilai Akhir siswa tersebut <b>menyesuaikan otomatis</b> secukupnya (hanya nilai siswa yang diatur, siswa lain tidak diubah) lalu tersimpan sebagai Nilai Akhir manual berawalan <b>[Atur Peringkat]</b> di Raport, Leger, dan Transkrip. Setiap pengaturan wajib punya <b>alasan</b>. Peringkat IPA dan IPS pada kelas XI &amp; XII dihitung <b>terpisah</b>. Penyesuaian dibatasi: nilai tidak melebihi 100 dan tidak diturunkan di bawah KKM, dan Anda melihat rencananya dulu sebelum diterapkan.</p>
+      <div class="card">
+        <div class="grid3">
+          <div class="field"><label>Jenjang</label>
+            <select id="pgp-program" onchange="isiKelasPgp()"><option value="">— pilih —</option><option>Paket B</option><option>Paket C</option></select></div>
+          <div class="field"><label>Kelas</label><select id="pgp-kelas" onchange="aturJurusanPgp()"><option value="">— pilih jenjang dulu —</option></select></div>
+          <div class="field"><label>Tahun Ajaran</label><select id="pgp-ta" onchange="aturJurusanPgp()"></select></div>
+        </div>
+        <div class="grid3">
+          <div class="field"><label>Semester</label>
+            <select id="pgp-smt"><option value="Ganjil">Semester 1 (Ganjil)</option><option value="Genap">Semester 2 (Genap)</option></select></div>
+          <div class="field hidden" id="pgp-f-jur"><label>Jurusan (khusus kelas XI &amp; XII)</label><select id="pgp-jur"><option value="">Semua jurusan (tampil terpisah)</option><option value="IPA">IPA</option><option value="IPS">IPS</option></select></div><div></div>
+        </div>
+        <div class="toolbar" style="margin:0;">
+          <button class="btn" onclick="pgpTampilkan()">Tampilkan Siswa</button>
+          <button class="btn gold" onclick="pgpTerapkan()">Simpan &amp; Terapkan ke Nilai Akhir</button>
+          <button class="btn outline" onclick="pgpSimpanSaja()">Simpan Pengaturan Saja</button>
+          <button class="btn outline" onclick="pgpBatalkan()">Batalkan Penyesuaian</button>
+          <button class="btn outline" onclick="loadPengPeringkat()">↻ Muat Ulang Data</button>
+        </div>
+      </div>
+      <div id="pgp-info" class="muted" style="margin:8px 2px;"></div>
+      <div id="pgp-tabel" style="overflow:auto;max-height:75vh;"></div>
     </section>
 
     <!-- ===== TAB: PAKET REMEDIAL ===== -->
@@ -3425,7 +3454,7 @@ const ALUR_TAHAP = [
   { nama:'Perangkat & Bank Soal', pendek:'Perangkat', ikon:'bookopen', langkah:[['Generate RPP','rpp','file'],['Modul Ajar','modul','bookopen'],['LKPD + Gambar AI','lkpd','image'],['Bank Soal','bank','stack'],['CP & TP per Mapel','cptp','target']] },
   { nama:'Pelaksanaan Ujian', pendek:'Ujian', ikon:'monitor', langkah:[['Buat Paket Ujian','paket','box'],['Jadwal Ujian','jadwal','cal'],['Kartu Peserta Ujian','kartupeserta','idcard'],['Daftar & Cetak','daftar','printer'],['Monitoring Ujian','monitor','monitor'],['Ujian Terlaksana','terlaksana','flag']] },
   { nama:'Penilaian', pendek:'Penilaian', ikon:'clip', langkah:[['Penilaian Tugas','nilaitugas','clip'],['Hasil Ujian Online','hasil','chart'],['Ujian Cetak & Nilai Manual','manual','pencil'],['Belum Mengikuti Ujian','belumujian','clock'],['Paket Remedial','paketremedial','refresh']] },
-  { nama:'Olah Nilai', pendek:'Olah Nilai', ikon:'calc', langkah:[['Rekap Absen Semester','rekapabsen','calcheck'],['Catatan Pelanggaran','pelanggaran','alert'],['Surat Panggilan Orang Tua','suratpanggilan','mail'],['Input Nilai Tambahan','inputnilai','plus'],['Perlu Remedial','remedial','down'],['Katrol Nilai','katrol','trend'],['Nilai Akhir (Ubah Manual)','nilaiakhir','pencil'],['Leger Nilai','leger','table'],['Peringkat Kelas','peringkat','chart']] },
+  { nama:'Olah Nilai', pendek:'Olah Nilai', ikon:'calc', langkah:[['Rekap Absen Semester','rekapabsen','calcheck'],['Catatan Pelanggaran','pelanggaran','alert'],['Surat Panggilan Orang Tua','suratpanggilan','mail'],['Input Nilai Tambahan','inputnilai','plus'],['Perlu Remedial','remedial','down'],['Katrol Nilai','katrol','trend'],['Nilai Akhir (Ubah Manual)','nilaiakhir','pencil'],['Leger Nilai','leger','table'],['Peringkat Kelas','peringkat','chart'],['Pengaturan Peringkat','pengperingkat','calc']] },
   { nama:'Rapor & Penutupan', pendek:'Rapor', ikon:'cap', langkah:[['Syarat Rapor','syaratrapor','listcheck'],['Urutan Mapel Rapor','urutmapel','sort'],['Mapel Tampil di Rapor','tampilmapel','eye'],['Cover Rapor','coverrapor','cover'],['Raport Siswa','rekapnilai','cap'],['Serah Terima Rapor','serah','swap'],['Kenaikan Kelas','kenaikan','up'],['Arsip Nilai','arsip','archive']] }
 ];
 const ALUR_ORN = {"gear": "<g class=\"l\"><circle cx=\"96\" cy=\"46\" r=\"12\"/><circle cx=\"96\" cy=\"46\" r=\"4\"/><path d=\"M96 26v6M96 60v6M76 46h6M110 46h6M82 32l4 4M106 56l4 4M82 60l4-4M106 36l4-4\"/></g><g class=\"l2\"><path d=\"M20 70h50M20 58h30\"/><circle cx=\"58\" cy=\"58\" r=\"3\"/><circle cx=\"78\" cy=\"70\" r=\"3\"/></g>", "bookopen": "<g class=\"l\"><path d=\"M96 34c-10-6-22-8-36-8v44c14 0 26 2 36 8 10-6 22-8 36-8V26c-14 0-26 2-36 8ZM96 34v44\"/></g><g class=\"l2\"><path d=\"M30 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z\"/></g>", "monitor": "<rect class=\"s\" x=\"62\" y=\"14\" width=\"56\" height=\"70\" rx=\"6\"/><g class=\"l\"><circle cx=\"76\" cy=\"36\" r=\"4\"/><circle cx=\"92\" cy=\"36\" r=\"4\"/><circle cx=\"108\" cy=\"36\" r=\"4\"/><circle cx=\"76\" cy=\"52\" r=\"4\"/><circle cx=\"92\" cy=\"52\" r=\"4\"/><circle cx=\"108\" cy=\"52\" r=\"4\"/></g><circle class=\"nd\" cx=\"92\" cy=\"36\" r=\"2.2\"/><circle class=\"nd\" cx=\"76\" cy=\"52\" r=\"2.2\"/><path class=\"l2\" d=\"M72 70h36\"/>", "clip": "<rect class=\"s\" x=\"66\" y=\"12\" width=\"48\" height=\"66\" rx=\"6\"/><g class=\"l\"><path d=\"M76 30l4 4 7-8M76 48l4 4 7-8M76 66l4 4 7-8\"/></g><g class=\"l2\"><path d=\"M94 32h14M94 50h14M94 68h14\"/></g>", "calc": "<g class=\"l\"><path d=\"M24 78 48 62 70 68 94 40 122 18\"/></g><circle class=\"nd\" cx=\"122\" cy=\"18\" r=\"3\"/><g class=\"l2\"><path d=\"M24 84h100M24 84V20\"/></g><g fill=\"var(--a2)\" opacity=\".55\"><rect x=\"40\" y=\"66\" width=\"7\" height=\"18\"/><rect x=\"60\" y=\"58\" width=\"7\" height=\"26\"/><rect x=\"80\" y=\"48\" width=\"7\" height=\"36\"/><rect x=\"100\" y=\"36\" width=\"7\" height=\"48\"/></g>", "cap": "<g class=\"l2\"><path d=\"M60 40l36-18 36 18-36 18Z\"/><path d=\"M74 48v16c0 5 10 10 22 10s22-5 22-10V48M132 40v20\"/></g><circle class=\"nd\" cx=\"132\" cy=\"62\" r=\"3\"/><g class=\"l\"><circle cx=\"30\" cy=\"30\" r=\"12\"/><path d=\"m24 30 4 4 8-8\"/></g>"};
@@ -3956,7 +3985,7 @@ function showTab(tab){
   if((tab==='user' || tab==='cadangan') && !ADALAH_SUPER) return; // khusus Super Admin (server juga menolak)
   if((tab==='sekolah' || tab==='siswa' || tab==='monsiswa') && !(ADALAH_ADMIN || ADALAH_SUPER)) return; // khusus admin / super admin
   document.querySelectorAll('nav .item').forEach(i=>i.classList.toggle('active', i.dataset.tab===tab));
-  ['dashboard','coverrapor','jadwal','kartupeserta','bank','cptp','rpp','modul','lkpd','pengpa','tugas','nilaitugas','syaratrapor','pelanggaran','suratpanggilan','kenaikan','paket','daftar','paketremedial','terlaksana','pending','manual','monitor','monsiswa','hasil','belumujian','mapel','laporan','rekapnilai','leger','remedial','katrol','nilaiakhir','peringkat','transkrip','inputnilai','urutmapel','tampilmapel','rekapabsen','pengnilai','rekap','arsip','ttd','user','cadangan','sekolah','siswa'].forEach(t=>{
+  ['dashboard','coverrapor','jadwal','kartupeserta','bank','cptp','rpp','modul','lkpd','pengpa','tugas','nilaitugas','syaratrapor','pelanggaran','suratpanggilan','kenaikan','paket','daftar','paketremedial','terlaksana','pending','manual','monitor','monsiswa','hasil','belumujian','mapel','laporan','rekapnilai','leger','remedial','katrol','nilaiakhir','peringkat','pengperingkat','transkrip','inputnilai','urutmapel','tampilmapel','rekapabsen','pengnilai','rekap','arsip','ttd','user','cadangan','sekolah','siswa'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('nav .group').forEach(g=>{
@@ -4000,9 +4029,9 @@ function showTab(tab){
 // ---------- ALUR LAPORAN NILAI: pilihan terbawa antar menu ----------
 const MUAT_NILAI = {
   pelanggaran:()=>loadPelanggaran(), suratpanggilan:()=>loadSuratPanggilan(), inputnilai:()=>loadInputNilai(), remedial:()=>loadRemedial(),
-  leger:()=>loadLeger(), peringkat:()=>loadPeringkat(), syaratrapor:()=>loadSyaratRapor(), rekapnilai:()=>loadRekapNilai(), kenaikan:()=>loadKenaikan(),
+  leger:()=>loadLeger(), peringkat:()=>loadPeringkat(), pengperingkat:()=>loadPengPeringkat(), syaratrapor:()=>loadSyaratRapor(), rekapnilai:()=>loadRekapNilai(), kenaikan:()=>loadKenaikan(),
   laporan:()=>loadDaftarSiswaLaporan(), transkrip:()=>loadTranskrip(), arsip:()=>loadArsipNilai() };
-const AWALAN_MENU = { pelanggaran:'pl', suratpanggilan:'sp', inputnilai:'in', remedial:'rm', leger:'lg', peringkat:'prk', syaratrapor:'sr', rekapnilai:'rn', kenaikan:'kn', transkrip:'tk', laporan:'lap' };
+const AWALAN_MENU = { pelanggaran:'pl', suratpanggilan:'sp', inputnilai:'in', remedial:'rm', leger:'lg', peringkat:'prk', pengperingkat:'pgp', syaratrapor:'sr', rekapnilai:'rn', kenaikan:'kn', transkrip:'tk', laporan:'lap' };
 const konteksNilai = {};   // { program, kelas, ta, smt } yang terakhir DIPILIH pengguna
 const programDariKelas = k => ['VII','VIII','IX'].includes(k) ? 'Paket B' : ['X','XI','XII'].includes(k) ? 'Paket C' : '';
 function ingatPilihan(medan, nilai){
@@ -4011,7 +4040,7 @@ function ingatPilihan(medan, nilai){
   if(medan==='kelas' && nilai) konteksNilai.program = programDariKelas(nilai);
 }
 document.addEventListener('change', e=>{
-  const m = /^(?:(pl|sp|in|rm|lg|prk|sr|rn|kn|tk|na)-(program|kelas|ta|smt)|lap-filter-(kelas))$/.exec(e.target.id||'');
+  const m = /^(?:(pl|sp|in|rm|lg|prk|pgp|sr|rn|kn|tk|na)-(program|kelas|ta|smt)|lap-filter-(kelas))$/.exec(e.target.id||'');
   if(m) ingatPilihan(m[2]||m[3], e.target.value);
 });
 // Mengisi filter menu dengan pilihan terakhir. Hanya yang berbeda yang diubah.
@@ -4023,7 +4052,7 @@ function terapkanKonteks(tab){
   let ubah = false;
   if(setel('program', konteksNilai.program)){
     ubah = true;
-    ({ pl:()=>isiKelasPel('pl'), sp:()=>isiKelasPel('sp'), kn:()=>isiKelasPel('kn'), lg:isiKelasLeger, prk:isiKelasPeringkat, rm:isiKelasRemedial, in:isiKelasInput, sr:isiOpsiKelasSyarat })[p]?.();
+    ({ pl:()=>isiKelasPel('pl'), sp:()=>isiKelasPel('sp'), kn:()=>isiKelasPel('kn'), lg:isiKelasLeger, prk:isiKelasPeringkat, pgp:isiKelasPgp, rm:isiKelasRemedial, in:isiKelasInput, sr:isiOpsiKelasSyarat })[p]?.();
   }
   if(setel('kelas', konteksNilai.kelas)) ubah = true;
   if(setel('ta', konteksNilai.ta)) ubah = true;
@@ -4031,6 +4060,7 @@ function terapkanKonteks(tab){
   if(!ubah) return;
   if(p==='lg') isiMapelLeger();
   if(p==='prk') isiRombelPeringkat();
+  if(p==='pgp') aturJurusanPgp();
   if(p==='rm') isiMapelRemedial();
   if(p==='in') isiMapelInput();
   if(p==='rn'){ saringPickerSiswa('rn'); renderRekapNilai(); }
@@ -10784,6 +10814,7 @@ function teksBobotNilai(){
 let nilaiArsip = [], nilaiMenunggu = 0, daftarSiswaNilai = [], dataNilaiSiap = false;
 let manualMap = new Map();      // nisn##ta||smt||kelas||program||mapel -> { tugas, praktik }
 let manualBaris = [];           // baris mentah nilai_manual_komponen
+let pgpBaris = [], pgpMap = new Map(), dbPgpTersedia = true;   // Pengaturan Peringkat (migrasi-v43): nisn##ta||smt||kelas||program -> baris
 let naManualBaris = [], naManualMap = new Map(), dbNaManualTersedia = true;   // Nilai Akhir manual (migrasi-v42): nisn##ta||smt||kelas||program||mapel -> baris
 let naManualMode = 'semua';     // 'tanpa' = abaikan Nilai Akhir manual (dipakai saat menghitung nilai sistem)
 let remOnlineMap = new Map();   // nisn##ta||smt||kelas||program||mapel -> { rem_uh, rem_uts, rem_uas } dari Paket Remedial online (nilai terbaik)
@@ -10981,7 +11012,7 @@ function teksAturanSusulan(pen){
 }
 async function siapkanDataNilai(){
   kosongkanCachePel();   // poin pelanggaran dihitung ulang setelah data/pengaturan dimuat
-  const [arsip, manual, cat, peng, tgs, tjw, katr, penyes, nam] = await Promise.all([
+  const [arsip, manual, cat, peng, tgs, tjw, katr, penyes, nam, pgp] = await Promise.all([
     (async ()=>{
       const kolom = 'siswa_nisn, siswa_nama, paket_id, paket_judul, jenis_ujian, mapel_nama, program, kelas, semester, tahun_ajaran, status, total_skor, waktu_selesai';
       let r = await ambilSemuaBaris(()=>supa.from('arsip_nilai').select('sesi_id, '+kolom+', remedial_komponen').order('id'));
@@ -10996,8 +11027,12 @@ async function siapkanDataNilai(){
     ambilSemuaBaris(()=>supa.from('tugas_jawaban').select('tugas_id, siswa_nisn, status, skor').order('id')),
     ambilSemuaBaris(()=>supa.from('katrol_nilai').select('*').order('id')),
     ambilSemuaBaris(()=>supa.from('arsip_penyesuaian').select('*').order('sesi_id')),
-    ambilSemuaBaris(()=>supa.from('nilai_akhir_manual').select('*').order('id'))
+    ambilSemuaBaris(()=>supa.from('nilai_akhir_manual').select('*').order('id')),
+    ambilSemuaBaris(()=>supa.from('pengaturan_peringkat').select('*').order('id'))
   ]);
+  dbPgpTersedia = !pgp.error;   // tabel belum ada (migrasi-v43 belum dijalankan): menu Pengaturan Peringkat menampilkan petunjuk
+  pgpBaris = pgp.error ? [] : (pgp.data||[]);
+  pgpMap = new Map(pgpBaris.map(r=>[`${r.siswa_nisn}##${[r.tahun_ajaran, r.semester, r.kelas, r.program].join('||')}`, r]));
   dbNaManualTersedia = !nam.error;   // tabel belum ada (migrasi-v42 belum dijalankan): tanpa Nilai Akhir manual
   naManualBaris = nam.error ? [] : (nam.data||[]);
   naManualMap = new Map(naManualBaris.map(r=>[`${r.siswa_nisn}##${[r.tahun_ajaran, r.semester, r.kelas, r.program, r.mapel_nama].join('||')}`, r]));
@@ -11467,11 +11502,12 @@ function naPeringkatKelas(c, map){
   try{
     const grup = new Map();
     daftarSiswaNilai.filter(s=>!s.nonaktif && s.kelasRomawi===c.kelas && s.programLabel===c.program).forEach(s=>{
-      const nas = susunNilaiSiswa(s.nisn, c.ta, c.smt).filter(r=>r.kelas===c.kelas && r.program===c.program && !mapelJurusanLain(s.nisn, r)).map(r=>r.na).filter(x=>x!=null);
+      const baris = susunNilaiSiswa(s.nisn, c.ta, c.smt).filter(r=>r.kelas===c.kelas && r.program===c.program && !mapelJurusanLain(s.nisn, r));
+      const nas = baris.map(r=>r.na).filter(x=>x!=null);
       if(!nas.length) return;
       const g = jurusanPeringkat(s.nisn, c.kelas, c.ta);
       if(!grup.has(g)) grup.set(g, []);
-      grup.get(g).push({ nisn:s.nisn, nama:s.nama, rata:rataRata(nas) });
+      grup.get(g).push({ nisn:s.nisn, nama:s.nama, rata:rataRata(nas), mapelKosong:baris.length>nas.length });
     });
     grup.forEach(g=>{ g.sort((x,y)=>y.rata-x.rata); g.forEach(x=>{ x.peringkat = g.filter(y=>y.rata>x.rata+1e-9).length + 1; }); });
     return grup;
@@ -13241,6 +13277,286 @@ function isiMapelLeger(){
   sel.value = daftar.includes(prev) ? prev : '';
 }
 // ============================================================
+// PENGATURAN PERINGKAT — atur peringkat siswa, Nilai Akhir menyesuaikan otomatis (tersimpan di nilai_akhir_manual, berawalan [Atur Peringkat])
+// Prefix elemen "pgp-". Peringkat dihitung per kelompok: seluruh kelas, atau per jurusan IPA/IPS untuk XI & XII (mulai TA 2026/2027).
+// ============================================================
+const PGP_TAG = '[Atur Peringkat]';
+const PGP_ALASAN = [
+  { k:'dewan_guru',    t:'Hasil musyawarah dewan guru', arah:'' },
+  { k:'prestasi',      t:'Prestasi akademik / lomba', arah:'naik' },
+  { k:'tugas_praktik', t:'Nilai tugas / praktik belum masuk', arah:'naik' },
+  { k:'sikap',         t:'Penilaian sikap dan kehadiran', arah:'' },
+  { k:'koreksi',       t:'Koreksi kesalahan input nilai', arah:'' },
+  { k:'tatib',         t:'Pelanggaran tata tertib', arah:'turun' },
+  { k:'lainnya',       t:'Lainnya (isi keterangan)', arah:'' }
+];
+const pgpLabel = k => (PGP_ALASAN.find(a=>a.k===k)||{ t:k }).t;
+let PGP = null;   // { c, daftar:[{...}], N: Map(jur -> jumlah) }
+const pgpEl = id => document.getElementById(id);
+const pgpKunciSiswa = (nisn, c) => `${nisn}##${[c.ta, c.smt, c.kelas, c.program].join('||')}`;
+const pgpDenganMap = (map, fn) => { const lama = naManualMap; naManualMap = map; try{ return fn(); } finally { naManualMap = lama; } };
+// Peta Nilai Akhir manual tanpa baris "[Atur Peringkat]" kelas ini = keadaan dasar (sebelum peringkat diatur).
+function pgpMapDasar(c){
+  const m = new Map();
+  naManualMap.forEach((r,k)=>{
+    const tagKelas = String(r.alasan||'').startsWith(PGP_TAG) && r.tahun_ajaran===c.ta && r.semester===c.smt && r.kelas===c.kelas && r.program===c.program;
+    if(!tagKelas) m.set(k, r);
+  });
+  return m;
+}
+// Saran alasan otomatis: naik + ada mapel tanpa nilai -> "tugas/praktik belum masuk"; selain itu musyawarah dewan guru.
+function pgpSaranAlasan(naik, adaMapelKosong){ return naik && adaMapelKosong ? 'tugas_praktik' : 'dewan_guru'; }
+function pgpOpsiAlasan(naik, pilih){
+  const urut = [...PGP_ALASAN].sort((a,b)=>{ const sa = (a.arah===(naik?'naik':'turun'))?0:a.arah===''?1:2, sb = (b.arah===(naik?'naik':'turun'))?0:b.arah===''?1:2; return sa-sb; });
+  const ok = urut.filter(a=>a.arah==='' || a.arah===(naik?'naik':'turun'));
+  return '<option value="">— pilih alasan —</option>' + ok.map(a=>`<option value="${a.k}"${a.k===pilih?' selected':''}>${esc2(a.t)}</option>`).join('');
+}
+async function loadPengPeringkat(){
+  if(!await siapkanDataNilai()) return;
+  const selTa = pgpEl('pgp-ta'), prevTa = selTa.value, opsi = opsiTahunAjaranNilai();
+  selTa.innerHTML = opsi.map(t=>`<option>${esc2(t)}</option>`).join('');
+  selTa.value = opsi.includes(prevTa) ? prevTa : taBerjalan();
+  const smt = pgpEl('pgp-smt'); if(!smt.dataset.diatur){ smt.value = semesterBerjalan(); smt.dataset.diatur = '1'; }
+  aturJurusanPgp();
+  if(!dbPgpTersedia) pgpEl('pgp-info').innerHTML = '<span style="color:#b3261e;">Tabel pengaturan_peringkat belum ada. Jalankan migrasi-v43-pengaturan-peringkat.sql di Supabase SQL Editor dulu.</span>';
+  if(PGP) pgpTampilkan();
+}
+function isiKelasPgp(){
+  const pr = pgpEl('pgp-program').value, sel = pgpEl('pgp-kelas'), opsi = pr ? (KELAS_PER_PROGRAM[pr]||[]) : [];
+  sel.innerHTML = opsi.length ? opsi.map(k=>`<option value="${k}">Kelas ${k}</option>`).join('') : '<option value="">— pilih jenjang dulu —</option>';
+  aturJurusanPgp();
+}
+function aturJurusanPgp(){
+  const tampil = kelasBerjurusan(pgpEl('pgp-kelas').value) && pgpEl('pgp-ta').value >= '2026/2027';
+  pgpEl('pgp-f-jur').classList.toggle('hidden', !tampil);
+  if(!tampil) pgpEl('pgp-jur').value = '';
+}
+const pgpJurPilih = () => (kelasBerjurusan(pgpEl('pgp-kelas').value) && pgpEl('pgp-ta').value >= '2026/2027') ? pgpEl('pgp-jur').value : '';
+function pgpKonteks(){
+  const c = { program:pgpEl('pgp-program').value, kelas:pgpEl('pgp-kelas').value, ta:pgpEl('pgp-ta').value, smt:pgpEl('pgp-smt').value };
+  if(!c.program || !c.kelas || !c.ta || !c.smt){ alert('Pilih Jenjang, Kelas, Tahun Ajaran, dan Semester dulu.'); return null; }
+  if(!dataNilaiSiap){ alert('Data nilai belum termuat. Klik "Muat Ulang Data".'); return null; }
+  return c;
+}
+function pgpTampilkan(){
+  if(!naBoleh()) return alert('Hanya Admin / Super Admin yang dapat mengatur peringkat.');
+  const c = pgpKonteks(); if(!c) return;
+  const jurPilih = pgpJurPilih();
+  const dasar = naPeringkatKelas(c, pgpMapDasar(c)), kini = naPeringkatKelas(c, null);
+  const kiniMap = new Map(); kini.forEach(g=>g.forEach(x=>kiniMap.set(x.nisn, x)));
+  const daftar = [];
+  dasar.forEach((g, jur)=>{ if(jurPilih && jur!==jurPilih) return; g.forEach(x=>daftar.push({ ...x, jur, N:g.length, kini:kiniMap.get(x.nisn) })); });
+  PGP = { c, daftar, jurPilih };
+  const tabel = pgpEl('pgp-tabel'), info = pgpEl('pgp-info');
+  if(!daftar.length){ info.textContent = ''; tabel.innerHTML = '<p class="muted">Belum ada siswa yang punya Nilai Akhir pada kelas dan periode ini.</p>'; return; }
+  const jumlahAtur = daftar.filter(x=>pgpMap.has(pgpKunciSiswa(x.nisn, c))).length;
+  const jumlahTag = [...naManualMap.values()].filter(r=>String(r.alasan||'').startsWith(PGP_TAG) && r.tahun_ajaran===c.ta && r.semester===c.smt && r.kelas===c.kelas && r.program===c.program).length;
+  info.innerHTML = `<b>${daftar.length}</b> siswa &bull; <b>${jumlahAtur}</b> peringkat sudah diatur &bull; <b>${jumlahTag}</b> nilai sedang disesuaikan oleh pengaturan ini` + (dbPgpTersedia ? '' : ' &bull; <span style="color:#b3261e;">tabel pengaturan_peringkat belum ada (jalankan migrasi-v43)</span>');
+  const grup = new Map(); daftar.forEach((x,i)=>{ x.i = i; if(!grup.has(x.jur)) grup.set(x.jur, []); grup.get(x.jur).push(x); });
+  const f2 = v => v==null ? '-' : (Math.round(v*100)/100).toString();
+  tabel.innerHTML = [...grup.entries()].map(([jur, g])=>{
+    const baris = g.map(x=>{
+      const set = pgpMap.get(pgpKunciSiswa(x.nisn, c)), tgt = set ? set.peringkat : '';
+      const naik = set ? set.peringkat < x.peringkat : true;
+      return `<tr><td style="text-align:center;font-weight:700;">${x.peringkat}</td><td style="text-align:center;">${x.kini ? x.kini.peringkat : '-'}</td><td style="white-space:nowrap;">${esc2(x.nama)}</td><td>${esc2(x.nisn)}</td><td>${f2(x.rata)}</td><td>${x.kini ? f2(x.kini.rata) : '-'}</td>
+        <td><input type="number" id="pgp-p-${x.i}" min="1" max="${x.N}" step="1" value="${tgt}" style="width:70px" onchange="pgpUbah(${x.i})" oninput="pgpUbah(${x.i})"> <span class="muted" style="font-size:12px;">dari ${x.N}</span></td>
+        <td><select id="pgp-a-${x.i}" data-auto="${set?'0':'1'}" style="min-width:210px" onchange="this.dataset.auto='0';pgpKet(${x.i})">${pgpOpsiAlasan(naik, set ? set.alasan_kode : '')}</select></td>
+        <td><input type="text" id="pgp-k-${x.i}" value="${esc2(set && set.alasan_teks || '')}" placeholder="Keterangan (wajib bila Lainnya)" style="min-width:180px"></td>
+        <td id="pgp-s-${x.i}" style="font-size:12px;">${set ? (x.kini && x.kini.peringkat===set.peringkat ? '<span style="color:#1b7a3a;">✓ sudah diterapkan</span>' : '<span style="color:#b26a00;">belum diterapkan</span>') : '-'}</td></tr>`;
+    }).join('');
+    return `${jur ? `<h3 style="margin:14px 0 6px;">Jurusan ${esc2(jur)} <span class="muted" style="font-weight:400;font-size:13px;">(peringkat 1–${g[0].N} khusus ${esc2(jur)})</span></h3>` : ''}<table style="min-width:max-content;"><thead><tr><th>Peringkat dasar</th><th>Peringkat sekarang</th><th>Nama Siswa</th><th>NISN</th><th>Rata-rata dasar</th><th>Rata-rata sekarang</th><th>Atur peringkat</th><th>Alasan</th><th>Keterangan</th><th>Status</th></tr></thead><tbody>${baris}</tbody></table>`;
+  }).join('') + '<p class="muted" style="margin-top:8px;font-size:13px;">Peringkat dasar = tanpa penyesuaian dari menu ini. Kosongkan kolom "Atur peringkat" bila peringkat siswa tidak perlu diatur. Alasan terpilih otomatis menurut arah perubahan dan bisa diganti.</p>';
+}
+// Alasan terpilih otomatis ketika peringkat diisi/diubah (kecuali alasan sudah dipilih sendiri).
+function pgpUbah(i){
+  const x = PGP.daftar[i], inp = pgpEl('pgp-p-'+i), sel = pgpEl('pgp-a-'+i), v = parseInt(inp.value);
+  if(!(v>=1)){ sel.dataset.auto = '1'; sel.innerHTML = pgpOpsiAlasan(true, ''); pgpEl('pgp-s-'+i).textContent = '-'; return; }
+  const naik = v < x.peringkat, adaKosong = x.mapelKosong;
+  const pilih = sel.dataset.auto==='0' && sel.value ? sel.value : pgpSaranAlasan(naik, adaKosong);
+  sel.innerHTML = pgpOpsiAlasan(naik, pilih); sel.value = [...sel.options].some(o=>o.value===pilih) ? pilih : '';
+  if(sel.dataset.auto!=='0') sel.dataset.auto = '1';
+  pgpEl('pgp-s-'+i).innerHTML = v===x.peringkat ? '<span class="muted">sama dengan peringkat dasar</span>' : (naik ? '▲ naik ' : '▼ turun ') + Math.abs(x.peringkat - v);
+}
+function pgpKet(i){ const k = pgpEl('pgp-k-'+i); if(pgpEl('pgp-a-'+i).value==='lainnya') k.focus(); }
+function pgpKumpul(){
+  const atur = new Map(), galat = [], pakai = new Map();
+  PGP.daftar.forEach(x=>{
+    const v = pgpEl('pgp-p-'+x.i).value.trim(); if(v==='') return;
+    const n = Number(v);
+    if(!Number.isInteger(n) || n<1 || n>x.N){ galat.push(`${x.nama}: peringkat harus bilangan 1–${x.N}.`); return; }
+    const kk = x.jur+'#'+n; if(pakai.has(kk)) galat.push(`Peringkat ${n}${x.jur?' '+x.jur:''} dipakai ganda: ${pakai.get(kk)} dan ${x.nama}.`); else pakai.set(kk, x.nama);
+    const a = pgpEl('pgp-a-'+x.i).value, ket = pgpEl('pgp-k-'+x.i).value.trim();
+    if(!a){ galat.push(`${x.nama}: pilih alasan.`); return; }
+    if(a==='lainnya' && ket.length<5){ galat.push(`${x.nama}: isi keterangan (minimal 5 karakter) untuk alasan "Lainnya".`); return; }
+    atur.set(x.nisn, { peringkat:n, alasan_kode:a, alasan_teks:ket, nama:x.nama, jur:x.jur });
+  });
+  return { atur, galat };
+}
+async function pgpSimpanDb(c, atur){
+  if(!dbPgpTersedia) throw new Error('Tabel pengaturan_peringkat belum ada. Jalankan migrasi-v43-pengaturan-peringkat.sql di Supabase SQL Editor dulu.');
+  let oleh = ''; try{ const { data } = await supa.auth.getUser(); oleh = (data && data.user && data.user.email) || ''; }catch(e){}
+  const tampil = new Set(PGP.daftar.map(x=>x.nisn)), hapus = [];
+  PGP.daftar.forEach(x=>{ const ada = pgpMap.get(pgpKunciSiswa(x.nisn, c)); if(ada && !atur.has(x.nisn)) hapus.push(ada.id); });
+  const baris = [...atur.entries()].map(([nisn, a])=>({ siswa_nisn:nisn, siswa_nama:a.nama, program:c.program, kelas:c.kelas, tahun_ajaran:c.ta, semester:c.smt, jurusan:a.jur||'', peringkat:a.peringkat, alasan_kode:a.alasan_kode, alasan_teks:a.alasan_teks||null, diubah_oleh:oleh, updated_at:new Date().toISOString() }));
+  if(baris.length){ const { error } = await supa.from('pengaturan_peringkat').upsert(baris, { onConflict:'siswa_nisn,program,kelas,tahun_ajaran,semester' }); if(error) throw error; }
+  for(let a=0; a<hapus.length; a+=200){ const { error } = await supa.from('pengaturan_peringkat').delete().in('id', hapus.slice(a,a+200)); if(error) throw error; }
+  return oleh;
+}
+const pgpKonteksSama = () => !!PGP && PGP.c.program===pgpEl('pgp-program').value && PGP.c.kelas===pgpEl('pgp-kelas').value && PGP.c.ta===pgpEl('pgp-ta').value && PGP.c.smt===pgpEl('pgp-smt').value && PGP.jurPilih===pgpJurPilih();
+async function pgpSimpanSaja(){
+  if(!naBoleh()) return alert('Hanya Admin / Super Admin yang dapat mengatur peringkat.');
+  if(!PGP) return alert('Klik "Tampilkan Siswa" dulu.');
+  if(!pgpKonteksSama()) return alert(PESAN_CTX_BEDA);
+  const c = PGP.c, { atur, galat } = pgpKumpul();
+  if(galat.length) return alert('Periksa dulu:\n\n' + galat.join('\n'));
+  try{ await pgpSimpanDb(c, atur); await siapkanDataNilai(); pgpTampilkan(); alert(`Pengaturan tersimpan (${atur.size} siswa). Nilai Akhir belum diubah; klik "Simpan & Terapkan ke Nilai Akhir" bila sudah siap.`); }
+  catch(e){ alert('Gagal menyimpan: ' + (e.message||e)); }
+}
+// ---- rencana penyesuaian nilai ----
+const pgpRata = a => a.reduce((p,q)=>p+q,0)/a.length;
+function pgpCelNilai(nisn, c, map, mode){
+  const lama = naManualMode; naManualMode = mode;
+  try{ return pgpDenganMap(map, ()=>susunNilaiSiswa(nisn, c.ta, c.smt).filter(r=>r.kelas===c.kelas && r.program===c.program && !mapelJurusanLain(nisn, r) && r.na!=null)); }
+  finally { naManualMode = lama; }
+}
+// Geser rata-rata siswa ke dalam jendela [lo, hi] dengan mengubah Nilai Akhir per mapel (maks 100, tidak di bawah KKM).
+function pgpSesuaikan(c, nisn, baseMap, target, lo, hi){
+  const rows = pgpCelNilai(nisn, c, baseMap, 'semua');
+  if(!rows.length) return { gagal:'belum punya Nilai Akhir' };
+  const sis = new Map(pgpCelNilai(nisn, c, baseMap, 'tanpa').map(r=>[r.mapel, r.na]));
+  const cells = rows.map(r=>({ mapel:r.mapel, v0:r.na, v:r.na, min:Math.min(Number(r.kkm)||0, r.na), sis:sis.has(r.mapel) ? sis.get(r.mapel) : null, manual:!!r.naManual }));
+  const n = cells.length; let sisa = (target - pgpRata(cells.map(x=>x.v0)))*n;
+  let aktif = cells.filter(x=>sisa>0 ? x.v<100 : x.v>x.min);
+  for(let t=0; t<50 && Math.abs(sisa)>1e-9 && aktif.length; t++){
+    const bagi = sisa/aktif.length; let pakai = 0;
+    aktif.forEach(x=>{ const baru = sisa>0 ? Math.min(100, x.v+bagi) : Math.max(x.min, x.v+bagi); pakai += baru - x.v; x.v = baru; });
+    sisa -= pakai; aktif = aktif.filter(x=>sisa>0 ? x.v<100-1e-9 : x.v>x.min+1e-9); if(Math.abs(pakai)<1e-9) break;
+  }
+  cells.forEach(x=>{ x.v = Math.min(100, Math.max(x.min, Math.round(x.v*10)/10)); });
+  const rataKini = () => pgpRata(cells.map(x=>x.v));
+  for(let t=0; t<600; t++){
+    const r = rataKini();
+    if(r < lo-1e-9){ const k = cells.filter(x=>x.v<100-1e-9).sort((a,b)=>a.v-b.v)[0]; if(!k) break; k.v = Math.round((k.v+0.1)*10)/10; }
+    else if(r > hi+1e-9){ const k = cells.filter(x=>x.v>x.min+1e-9).sort((a,b)=>b.v-a.v)[0]; if(!k) break; k.v = Math.round((k.v-0.1)*10)/10; }
+    else break;
+  }
+  const r = rataKini();
+  if(r<lo-1e-9 || r>hi+1e-9) return { gagal:'batas nilai (maks 100 / tidak di bawah KKM) tidak cukup untuk mencapai peringkat ini' };
+  return { cells:cells.filter(x=>Math.abs(x.v-x.v0)>=0.05), rataBaru:r, rataLama:pgpRata(cells.map(x=>x.v0)) };
+}
+function pgpRencana(c, atur, jurPilih, oleh){
+  const dasarMap = pgpMapDasar(c), dasar = naPeringkatKelas(c, dasarMap), eps = 0.1;
+  const extraHapus = [], upsert = [], gagal = [], ubah = [], tagBaris = [...naManualMap.values()].filter(r=>String(r.alasan||'').startsWith(PGP_TAG) && r.tahun_ajaran===c.ta && r.semester===c.smt && r.kelas===c.kelas && r.program===c.program);
+  const proses = new Set(), kunciBaru = new Set();
+  dasar.forEach((g, jur)=>{
+    if(jurPilih && jur!==jurPilih) return;
+    g.forEach(x=>proses.add(x.nisn));
+    const pin = g.filter(x=>atur.has(x.nisn)); if(!pin.length) return;
+    const nonPin = g.filter(x=>!atur.has(x.nisn)), N = g.length, order = new Array(N).fill(null);
+    pin.forEach(x=>{ order[atur.get(x.nisn).peringkat-1] = { x, pin:true }; });
+    let j = 0; for(let i=0;i<N;i++) if(!order[i]) order[i] = { x:nonPin[j++], pin:false };
+    for(let i=0;i<N;i++){
+      const o = order[i]; if(!o.pin){ o.rata = o.x.rata; continue; }
+      let m = 0, k = i+1; while(k<N && order[k].pin){ m++; k++; }
+      const lo = (k<N ? order[k].x.rata : 0) + eps*(m+1), hi = i===0 ? 100 : order[i-1].rata - eps, cur = o.x.rata, a = atur.get(o.x.nisn);
+      if(lo > hi + 1e-9){ o.rata = cur; o.gagal = true; gagal.push({ nama:o.x.nama, jur, sebab:`peringkat ${a.peringkat} tidak dapat disisipkan karena siswa di sekitarnya terlalu rapat/sama nilainya` }); continue; }
+      o.rata = Math.min(hi, Math.max(lo, cur));
+      if(Math.abs(o.rata-cur) < 1e-9) continue;
+      const hsl = pgpSesuaikan(c, o.x.nisn, dasarMap, o.rata, lo, hi);
+      if(hsl.gagal){ o.rata = cur; o.gagal = true; gagal.push({ nama:o.x.nama, jur, sebab:hsl.gagal }); continue; }
+      o.rata = hsl.rataBaru;
+      const ket = a.alasan_kode==='lainnya' ? a.alasan_teks : pgpLabel(a.alasan_kode) + (a.alasan_teks ? ' - ' + a.alasan_teks : '');
+      const alasan = `${PGP_TAG} Peringkat ${o.x.peringkat} menjadi ${a.peringkat}${jur?' '+jur:''}: ${ket}`.slice(0, 240);
+      const timpa = [];
+      hsl.cells.forEach(cl=>{
+        const kunci = `${o.x.nisn}##${[c.ta, c.smt, c.kelas, c.program, cl.mapel].join('||')}`;
+        if(cl.manual) timpa.push(cl.mapel);
+        kunciBaru.add(kunci);
+        if(cl.sis!=null && Math.abs(cl.v-cl.sis)<0.05){ const lama = naManualMap.get(kunci); if(lama && !String(lama.alasan||'').startsWith(PGP_TAG)) extraHapus.push(lama); return; }   // sama dengan nilai sistem: tidak perlu baris manual
+        upsert.push({ siswa_nisn:o.x.nisn, siswa_nama:o.x.nama, program:c.program, kelas:c.kelas, tahun_ajaran:c.ta, semester:c.smt, mapel_nama:cl.mapel, nilai:cl.v, nilai_sistem:cl.sis, alasan, diubah_oleh:oleh||'', updated_at:new Date().toISOString() });
+      });
+      ubah.push({ nama:o.x.nama, jur, dari:o.x.peringkat, ke:a.peringkat, rataLama:hsl.rataLama, rataBaru:hsl.rataBaru, cells:hsl.cells, alasan:ket, timpa });
+    }
+  });
+  const upKunci = new Set(upsert.map(r=>`${r.siswa_nisn}##${[r.tahun_ajaran, r.semester, r.kelas, r.program, r.mapel_nama].join('||')}`));
+  // baris [Atur Peringkat] lama milik siswa yang diproses dan tidak tergantikan -> dihapus
+  const hapusId = tagBaris.filter(r=>proses.has(r.siswa_nisn) && !upKunci.has(`${r.siswa_nisn}##${[r.tahun_ajaran, r.semester, r.kelas, r.program, r.mapel_nama].join('||')}`)).map(r=>r.id).concat(extraHapus.map(r=>r.id));
+  // simulasi: peringkat akhir harus sama dengan yang diatur
+  const peta = new Map(dasarMap);
+  extraHapus.forEach(r=>peta.delete(`${r.siswa_nisn}##${[r.tahun_ajaran, r.semester, r.kelas, r.program, r.mapel_nama].join('||')}`));
+  tagBaris.forEach(r=>{ if(!proses.has(r.siswa_nisn)) peta.set(`${r.siswa_nisn}##${[r.tahun_ajaran, r.semester, r.kelas, r.program, r.mapel_nama].join('||')}`, r); });
+  upsert.forEach(r=>peta.set(`${r.siswa_nisn}##${[r.tahun_ajaran, r.semester, r.kelas, r.program, r.mapel_nama].join('||')}`, { ...r }));
+  const akhir = naPeringkatKelas(c, peta), hasil = [];
+  akhir.forEach((g, jur)=>g.forEach(x=>{ const a = atur.get(x.nisn); if(a && (!jurPilih || jur===jurPilih)){
+    hasil.push({ nama:x.nama, jur, ke:a.peringkat, jadi:x.peringkat });
+    if(x.peringkat!==a.peringkat && !gagal.some(f=>f.nama===x.nama)) gagal.push({ nama:x.nama, jur, sebab:`hasil simulasi peringkat ${x.peringkat}, bukan ${a.peringkat}` });
+  } }));
+  return { upsert, hapusId, ubah, gagal, hasil, akhir };
+}
+function pgpDialogRencana(R){
+  return new Promise(resolve=>{
+    const f2 = v => (Math.round(v*100)/100).toString();
+    const ubah = R.ubah.map(u=>`<tr><td>${esc2(u.nama)}${u.jur?` <span class="muted">(${esc2(u.jur)})</span>`:''}</td><td style="text-align:center;">${u.dari} ➜ <b>${u.ke}</b></td><td>${f2(u.rataLama)} ➜ <b>${f2(u.rataBaru)}</b></td><td title="${esc2(u.cells.map(c=>`${c.mapel}: ${f2(c.v0)} ➜ ${f2(c.v)}`).join('\n'))}">${u.cells.length} mapel</td><td style="font-size:12px;">${esc2(u.alasan)}${u.timpa.length?`<br><span style="color:#b26a00;">menimpa Nilai Akhir manual sebelumnya: ${esc2(u.timpa.join(', '))}</span>`:''}</td></tr>`).join('');
+    const gagal = R.gagal.map(g=>`<li><b>${esc2(g.nama)}</b>${g.jur?' ('+esc2(g.jur)+')':''}: ${esc2(g.sebab)}</li>`).join('');
+    const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.style.zIndex = 9999;
+    bg.innerHTML = `<div class="modal" style="max-width:860px;"><h3 style="margin-top:0;">Rencana penyesuaian Nilai Akhir</h3>
+      <p class="muted" style="margin:0 0 8px;font-size:13px;">Hanya Nilai Akhir siswa yang peringkatnya diatur yang berubah (maksimal 100, tidak diturunkan di bawah KKM). Siswa lain tidak diubah. Nilai UH, UTS, dan UAS asli tidak berubah. Setelah diterapkan, nilai ini tampil di Raport, Leger, Transkrip dengan alasan berawalan ${PGP_TAG}.</p>
+      ${R.ubah.length ? `<table style="width:100%;"><thead><tr><th>Siswa</th><th>Peringkat</th><th>Rata-rata</th><th>Nilai diubah</th><th>Alasan</th></tr></thead><tbody>${ubah}</tbody></table>` : '<p><b>Tidak ada Nilai Akhir yang perlu diubah</b> untuk memenuhi pengaturan ini.</p>'}
+      ${R.hapusId.length ? `<p style="margin:8px 0 0;font-size:13px;">${R.hapusId.length} nilai penyesuaian lama dari pengaturan sebelumnya akan dikembalikan ke nilai dasar.</p>` : ''}
+      ${R.gagal.length ? `<div style="margin-top:10px;padding:8px 12px;background:#FFF1F0;border-radius:8px;"><b style="color:#b3261e;">Tidak dapat dipenuhi:</b><ul style="margin:4px 0 0 18px;padding:0;font-size:13px;">${gagal}</ul></div>` : '<p style="margin:10px 0 0;color:#1b7a3a;font-weight:600;">✓ Simulasi: semua peringkat yang diatur tercapai.</p>'}
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;"><button class="btn outline" data-p="batal">Batal</button><button class="btn gold" data-p="ya"${R.ubah.length||R.hapusId.length ? '' : ' disabled'}>Terapkan</button></div></div>`;
+    bg.addEventListener('click', e=>{ const b = e.target.closest('[data-p]'); if(!b || b.disabled) return; bg.remove(); resolve(b.dataset.p==='ya'); });
+    document.body.appendChild(bg);
+  });
+}
+async function pgpTerapkan(){
+  if(!naBoleh()) return alert('Hanya Admin / Super Admin yang dapat mengatur peringkat.');
+  if(!PGP) return alert('Klik "Tampilkan Siswa" dulu.');
+  if(!pgpKonteksSama()) return alert(PESAN_CTX_BEDA);
+  const c = PGP.c, { atur, galat } = pgpKumpul();
+  if(galat.length) return alert('Periksa dulu:\n\n' + galat.join('\n'));
+  try{
+    const oleh = await pgpSimpanDb(c, atur);
+    await siapkanDataNilai();
+    const R = pgpRencana(c, atur, PGP.jurPilih, oleh);
+    if(!await pgpDialogRencana(R)){ pgpTampilkan(); return; }
+    for(let a=0; a<R.upsert.length; a+=500){ const { error } = await supa.from('nilai_akhir_manual').upsert(R.upsert.slice(a,a+500), { onConflict:'siswa_nisn,program,kelas,tahun_ajaran,semester,mapel_nama' }); if(error) throw error; }
+    for(let a=0; a<R.hapusId.length; a+=200){ const { error } = await supa.from('nilai_akhir_manual').delete().in('id', R.hapusId.slice(a,a+200)); if(error) throw error; }
+    if(typeof syaratCache!=='undefined') syaratCache.clear();
+    await siapkanDataNilai(); pgpTampilkan();
+    alert(`Diterapkan: ${R.upsert.length} nilai disesuaikan untuk ${R.ubah.length} siswa.` + (R.gagal.length ? `\n${R.gagal.length} pengaturan tidak dapat dipenuhi (lihat daftar sebelumnya).` : ''));
+  }catch(e){ alert('Gagal: ' + (/nilai_akhir_manual|pengaturan_peringkat|relation|does not exist/i.test(e.message||'') ? 'Tabel belum ada. Jalankan migrasi-v42-nilai-akhir-manual.sql dan migrasi-v43-pengaturan-peringkat.sql di Supabase SQL Editor.' : (e.message||e))); }
+}
+async function pgpBatalkan(){
+  if(!naBoleh()) return alert('Hanya Admin / Super Admin yang dapat mengatur peringkat.');
+  if(!PGP) return alert('Klik "Tampilkan Siswa" dulu.');
+  if(!pgpKonteksSama()) return alert(PESAN_CTX_BEDA);
+  const c = PGP.c, tampil = new Set(PGP.daftar.map(x=>x.nisn));
+  const id = [...naManualMap.values()].filter(r=>String(r.alasan||'').startsWith(PGP_TAG) && tampil.has(r.siswa_nisn) && r.tahun_ajaran===c.ta && r.semester===c.smt && r.kelas===c.kelas && r.program===c.program).map(r=>r.id);
+  if(!id.length) return alert('Tidak ada penyesuaian nilai dari menu ini pada daftar yang tampil.');
+  if(!confirm(`Batalkan ${id.length} penyesuaian Nilai Akhir (berawalan ${PGP_TAG}) pada daftar yang tampil?\n\nNilai kembali ke nilai dasar. Pengaturan peringkat tetap tersimpan sampai Anda mengosongkannya.`)) return;
+  try{
+    for(let a=0; a<id.length; a+=200){ const { error } = await supa.from('nilai_akhir_manual').delete().in('id', id.slice(a,a+200)); if(error) throw error; }
+    if(typeof syaratCache!=='undefined') syaratCache.clear();
+    await siapkanDataNilai(); pgpTampilkan(); alert(`${id.length} penyesuaian dibatalkan.`);
+  }catch(e){ alert('Gagal membatalkan: ' + (e.message||e)); }
+}
+// Alasan otomatis di menu Peringkat Kelas: dari pengaturan peringkat, nilai manual, nilai sama, atau hitungan sistem.
+function pgpAlasanOtomatis(x, c){
+  const set = pgpMap.get(pgpKunciSiswa(x.nisn, c));
+  if(set){
+    const ket = set.alasan_kode==='lainnya' ? (set.alasan_teks||'') : pgpLabel(set.alasan_kode) + (set.alasan_teks ? ' - ' + set.alasan_teks : '');
+    return `Peringkat diatur ke ${set.peringkat}: ${ket}` + (x.peringkat!==set.peringkat ? ' (belum diterapkan ke nilai)' : '');
+  }
+  if(x.manual.length){
+    const arah = x.peringkatTanpa!=null && x.peringkatTanpa!==x.peringkat ? `, peringkat ${x.peringkatTanpa>x.peringkat?'naik':'turun'} dari ${x.peringkatTanpa}` : '';
+    const al = String(x.manualAlasan||'').replace(/^\[Atur Peringkat\]\s*/,'').slice(0,70);
+    return `Nilai Akhir manual (${x.manual.length} mapel)${arah}${al ? ': ' + al : ''}`;
+  }
+  if(x.seri) return 'Nilai sama dengan siswa lain (peringkat sama)';
+  return 'Hasil perhitungan sistem';
+}
+// ============================================================
 // PERINGKAT KELAS — peringkat seluruh siswa satu kelas (rata-rata Nilai Akhir semua mapel, sama dengan Raport)
 // Prefix elemen "prk-" (bukan "pk-", yang dipakai form Paket Ujian).
 // ============================================================
@@ -13296,7 +13612,7 @@ function bangunPeringkat(){
         const rows = susunNilaiSiswa(x.nisn, ta, smt).filter(r=>r.kelas===kelas && r.program===program && !mapelJurusanLain(x.nisn, r));
         const nas = rows.map(r=>r.na).filter(v=>v!=null);
         return { nisn:x.nisn, nama:x.nama, rombel:String(x.kelasAsli||'').trim(), jur:jurusanPeringkat(x.nisn, kelas, ta), rata:nas.length ? rataRata(nas) : null, jumlah:nas.length ? nas.reduce((a,b)=>a+b,0) : null,
-          mapel:nas.length, belumTuntas:rows.filter(r=>r.tuntas===false).length, manual:rows.filter(r=>r.naManual).map(r=>r.mapel) };
+          mapel:nas.length, mapelKosong:rows.length>nas.length, belumTuntas:rows.filter(r=>r.tuntas===false).length, manual:rows.filter(r=>r.naManual).map(r=>r.mapel), manualAlasan:(rows.find(r=>r.naManual)||{ naManual:{} }).naManual.alasan };
       });
     } finally { naManualMode = lama; }
   };
@@ -13311,6 +13627,7 @@ function bangunPeringkat(){
   const tanpaMap = new Map(tanpa.map(x=>[x.nisn, x]));
   dengan.forEach(x=>{ const t = tanpaMap.get(x.nisn); x.peringkatTanpa = t ? t.peringkat : null; });
   // Satu rombel: peringkat kelas (resmi) tetap, ditambah peringkat di dalam rombel itu.
+  grupAll.forEach(g=>g.forEach(x=>{ x.seri = g.filter(y=>Math.abs(y.rata-x.rata)<1e-9).length>1; x.alasan = pgpAlasanOtomatis(x, { program, kelas, ta, smt }); }));
   const grup = new Map();
   grupAll.forEach((g, jur)=>{
     if(jurPilih && jur!==jurPilih) return;
@@ -13347,9 +13664,9 @@ function tampilkanPeringkat(){
       }
       return `<tr style="background:${warna(tampil)};"><td style="text-align:center;font-weight:700;">${medali(tampil)} ${tampil}</td>${D.rombel ? `<td style="text-align:center;">${x.peringkat}</td>` : ''}<td style="white-space:nowrap;">${esc2(x.nama)}</td><td>${esc2(x.nisn)}</td><td>${esc2(x.rombel||'-')}</td>
         <td>${f2(x.jumlah)}</td><td><b>${f2(x.rata)}</b></td><td>${x.mapel}</td><td>${x.belumTuntas ? `<span style="color:#b3261e;font-weight:600;">${x.belumTuntas}</span>` : '0'}</td>
-        <td>${x.manual.length ? `<span style="color:#6b2fb3;font-weight:600;" title="${esc2(x.manual.join(', '))}">✎ ${x.manual.length} mapel</span>` : '-'}</td>${banding}</tr>`;
+        <td>${x.manual.length ? `<span style="color:#6b2fb3;font-weight:600;" title="${esc2(x.manual.join(', '))}">✎ ${x.manual.length} mapel</span>` : '-'}</td>${banding}<td style="min-width:240px;white-space:normal;font-size:12px;">${esc2(x.alasan)}</td></tr>`;
     }).join('');
-    return `${jur ? `<h3 style="margin:14px 0 6px;">Jurusan ${esc2(jur)}</h3>` : ''}<table style="min-width:max-content;"><thead><tr><th>${D.rombel ? 'Peringkat rombel' : 'Peringkat'}</th>${D.rombel ? `<th>Peringkat kelas ${esc2(D.kelas)}${D.jur ? ' '+esc2(D.jur) : ''}</th>` : ''}<th>Nama Siswa</th><th>NISN</th><th>Rombel</th><th>Jumlah NA</th><th>Rata-rata</th><th>Mapel</th><th>&lt; KKM</th><th>Nilai manual</th>${D.adaManual ? `<th>Peringkat kelas ${esc2(D.kelas)} tanpa nilai manual</th>` : ''}</tr></thead><tbody>${baris}</tbody></table>`;
+    return `${jur ? `<h3 style="margin:14px 0 6px;">Jurusan ${esc2(jur)}</h3>` : ''}<table style="min-width:max-content;"><thead><tr><th>${D.rombel ? 'Peringkat rombel' : 'Peringkat'}</th>${D.rombel ? `<th>Peringkat kelas ${esc2(D.kelas)}${D.jur ? ' '+esc2(D.jur) : ''}</th>` : ''}<th>Nama Siswa</th><th>NISN</th><th>Rombel</th><th>Jumlah NA</th><th>Rata-rata</th><th>Mapel</th><th>&lt; KKM</th><th>Nilai manual</th>${D.adaManual ? `<th>Peringkat kelas ${esc2(D.kelas)} tanpa nilai manual</th>` : ''}<th>Alasan</th></tr></thead><tbody>${baris}</tbody></table>`;
   }).join('');
   const belum = D.belumAda.length ? `<p class="muted" style="margin-top:10px;"><b>${D.belumAda.length} siswa belum punya Nilai Akhir</b> (tidak diperingkat): ${D.belumAda.map(x=>esc2(x.nama)).join(', ')}.</p>` : '';
   tabel.innerHTML = blok + belum;
@@ -13360,8 +13677,8 @@ function unduhPeringkat(){
   if(!semua.length) return alert('Belum ada siswa yang punya Nilai Akhir pada kelas dan periode ini.');
   const bulat2 = v => v==null ? '' : Math.round(v*100)/100, adaJur = semua.some(x=>x.jur);
   const aoa = [[`PERINGKAT KELAS ${D.kelas}${D.jur ? ' '+D.jur : ''}${D.rombel ? ' — ROMBEL '+D.rombel : ''} (${D.program}) — ${labelSmt(D.smt)} ${D.ta}`], [],
-    [...(D.rombel ? ['Peringkat Rombel'] : []), `Peringkat Kelas ${D.kelas}`, ...(adaJur ? ['Jurusan'] : []), 'Nama Siswa', 'NISN', 'Rombel', 'Jumlah NA', 'Rata-rata', 'Jumlah Mapel', 'Mapel < KKM', 'Mapel Nilai Manual', ...(D.adaManual ? ['Peringkat Kelas Tanpa Nilai Manual'] : [])]];
-  (D.rombel ? [...semua].sort((a,b)=>a.peringkatRombel-b.peringkatRombel) : semua).forEach(x=>aoa.push([...(D.rombel ? [x.peringkatRombel] : []), x.peringkat, ...(adaJur ? [x.jur] : []), x.nama, x.nisn, x.rombel, bulat2(x.jumlah), bulat2(x.rata), x.mapel, x.belumTuntas, x.manual.join(', '), ...(D.adaManual ? [x.peringkatTanpa==null ? '' : x.peringkatTanpa] : [])]));
+    [...(D.rombel ? ['Peringkat Rombel'] : []), `Peringkat Kelas ${D.kelas}`, ...(adaJur ? ['Jurusan'] : []), 'Nama Siswa', 'NISN', 'Rombel', 'Jumlah NA', 'Rata-rata', 'Jumlah Mapel', 'Mapel < KKM', 'Mapel Nilai Manual', ...(D.adaManual ? ['Peringkat Kelas Tanpa Nilai Manual'] : []), 'Alasan']];
+  (D.rombel ? [...semua].sort((a,b)=>a.peringkatRombel-b.peringkatRombel) : semua).forEach(x=>aoa.push([...(D.rombel ? [x.peringkatRombel] : []), x.peringkat, ...(adaJur ? [x.jur] : []), x.nama, x.nisn, x.rombel, bulat2(x.jumlah), bulat2(x.rata), x.mapel, x.belumTuntas, x.manual.join(', '), ...(D.adaManual ? [x.peringkatTanpa==null ? '' : x.peringkatTanpa] : []), x.alasan]));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Peringkat');
   XLSX.writeFile(wb, `peringkat-kelas-${D.program.replace(/\s+/g,'')}-${D.rombel ? D.rombel.replace(/\s+/g,'') : D.kelas+(D.jur||'')}-${D.ta.replace('/','-')}-${D.smt}.xlsx`);
 }
