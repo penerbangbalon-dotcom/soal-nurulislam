@@ -1786,6 +1786,7 @@ nav.sidebar.mencari .subjudul{display:none;}
           <button class="btn gold" onclick="pgpTerapkan()">Simpan &amp; Terapkan ke Nilai Akhir</button>
           <button class="btn outline" onclick="pgpSimpanSaja()">Simpan Pengaturan Saja</button>
           <button class="btn outline" onclick="pgpBatalkan()">Batalkan Penyesuaian</button>
+          <button class="btn" onclick="pgpCetakRaporBerubah()" title="Rapor siswa yang nilai atau peringkatnya berubah karena pengaturan peringkat">🖨 Cetak Rapor yang Berubah</button>
           <button class="btn outline" onclick="loadPengPeringkat()">↻ Muat Ulang Data</button>
         </div>
       </div>
@@ -12994,7 +12995,8 @@ async function pilihCetakRaporNA(){
   const daftar = daftarSiswaNilai.filter(x=>!x.nonaktif && x.kelasRomawi===kelas && x.programLabel===program);
   bukaChecklistRapor(daftar, ta, smt, kelas, naEl('na-siswa').value);
 }
-function bukaChecklistRapor(daftar, ta, smt, kelas, awal){
+function bukaChecklistRapor(daftar, ta, smt, kelas, awal, opsi){
+  opsi = opsi || {};
   if(!daftar.length) return alert('Tidak ada siswa pada Kelas '+kelas+'.');
   const info = daftar.map(s=>{
     const kurang = hanyaRaporLengkap() && mapelBelumBernilai(s.nisn, ta, smt).length>0;
@@ -13002,11 +13004,11 @@ function bukaChecklistRapor(daftar, ta, smt, kelas, awal){
     return { s, kurang, bawah };
   });
   const m = document.createElement('div'); m.className = 'modal-bg';
-  m.innerHTML = `<div class="modal" style="max-width:560px;"><h3 style="margin-top:0;">Pilih siswa yang dicetak rapornya</h3>
+  m.innerHTML = `<div class="modal" style="max-width:560px;"><h3 style="margin-top:0;">${esc2(opsi.judul || 'Pilih siswa yang dicetak rapornya')}</h3>${opsi.pengantar ? `<p class="muted" style="margin:0 0 8px;font-size:13px;">${opsi.pengantar}</p>` : ''}
     <p class="muted" style="margin:0 0 8px;">Kelas ${esc2(kelas)} &bull; ${esc2(labelSmt(smt))} ${esc2(ta)}</p>
     <input type="text" id="cr-cari" placeholder="Cari nama atau NISN..." style="margin-bottom:8px;">
     <label style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><input type="checkbox" id="cr-semua" style="width:auto;"> Pilih semua yang tampil</label>
-    <div style="max-height:300px;overflow:auto;border:1px solid var(--line);padding:8px 12px;margin-bottom:8px;">${info.map(x=>`<label class="cr-baris" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="cr-cb" data-nisn="${esc2(x.s.nisn)}" data-bawah="${x.bawah?1:''}" style="width:auto;margin-top:3px;"${x.kurang?' disabled':(x.s.nisn===awal?' checked':'')}><span><b>${esc2(x.s.nama)}</b> <span class="muted">${esc2(x.s.nisn)}</span>${x.kurang?'<br><span style="color:#b3261e;">nilai belum lengkap, tidak bisa dicetak</span>':x.bawah?'<br><span style="color:#b3261e;">rata-rata di bawah KKM, centang satu per satu bila tetap dicetak</span>':''}</span></label>`).join('')}</div>
+    <div style="max-height:300px;overflow:auto;border:1px solid var(--line);padding:8px 12px;margin-bottom:8px;">${info.map(x=>`<label class="cr-baris" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;cursor:pointer;"><input type="checkbox" class="cr-cb" data-nisn="${esc2(x.s.nisn)}" data-bawah="${x.bawah?1:''}" style="width:auto;margin-top:3px;"${x.kurang?' disabled':((opsi.tercentang ? (opsi.tercentang.has(x.s.nisn) && !x.bawah) : x.s.nisn===awal)?' checked':'')}><span><b>${esc2(x.s.nama)}</b> <span class="muted">${esc2(x.s.nisn)}</span>${opsi.catatan && opsi.catatan.get(x.s.nisn) ? `<br><span style="color:#6b2fb3;font-size:12px;">${esc2(opsi.catatan.get(x.s.nisn))}</span>` : ''}${x.kurang?'<br><span style="color:#b3261e;">nilai belum lengkap, tidak bisa dicetak</span>':x.bawah?'<br><span style="color:#b3261e;">rata-rata di bawah KKM, centang satu per satu bila tetap dicetak</span>':''}</span></label>`).join('')}</div>
     <p id="cr-jumlah" style="margin:0 0 10px;font-weight:600;"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn gold" id="cr-ok">🖨 Cetak yang dipilih</button><button class="btn outline" id="cr-batal">Batal</button></div></div>`;
   document.body.appendChild(m);
@@ -13525,6 +13527,7 @@ async function pgpTerapkan(){
     if(typeof syaratCache!=='undefined') syaratCache.clear();
     await siapkanDataNilai(); pgpTampilkan();
     alert(`Diterapkan: ${R.upsert.length} nilai disesuaikan untuk ${R.ubah.length} siswa.` + (R.gagal.length ? `\n${R.gagal.length} pengaturan tidak dapat dipenuhi (lihat daftar sebelumnya).` : ''));
+    if(R.ubah.length && confirm('Rapor siswa yang nilai atau peringkatnya berubah perlu dicetak ulang.\n\nPilih siswa dan cetak rapor yang berubah sekarang?')) pgpCetakRaporBerubah();
   }catch(e){ alert('Gagal: ' + (/nilai_akhir_manual|pengaturan_peringkat|relation|does not exist/i.test(e.message||'') ? 'Tabel belum ada. Jalankan migrasi-v42-nilai-akhir-manual.sql dan migrasi-v43-pengaturan-peringkat.sql di Supabase SQL Editor.' : (e.message||e))); }
 }
 async function pgpBatalkan(){
@@ -13540,6 +13543,32 @@ async function pgpBatalkan(){
     if(typeof syaratCache!=='undefined') syaratCache.clear();
     await siapkanDataNilai(); pgpTampilkan(); alert(`${id.length} penyesuaian dibatalkan.`);
   }catch(e){ alert('Gagal membatalkan: ' + (e.message||e)); }
+}
+// Rapor yang perlu dicetak ulang: siswa yang Nilai Akhirnya disesuaikan, atau yang peringkat/rata-ratanya bergeser dibanding keadaan dasar.
+function pgpDaftarRaporBerubah(c, jurPilih){
+  const dm = new Map(), km = new Map(), f2 = v => (Math.round(v*100)/100).toString();
+  naPeringkatKelas(c, pgpMapDasar(c)).forEach((g, jur)=>{ if(!jurPilih || jur===jurPilih) g.forEach(x=>dm.set(x.nisn, x)); });
+  naPeringkatKelas(c, null).forEach((g, jur)=>{ if(!jurPilih || jur===jurPilih) g.forEach(x=>km.set(x.nisn, x)); });
+  const tag = new Map();
+  naManualMap.forEach(r=>{ if(String(r.alasan||'').startsWith(PGP_TAG) && r.tahun_ajaran===c.ta && r.semester===c.smt && r.kelas===c.kelas && r.program===c.program) tag.set(r.siswa_nisn, (tag.get(r.siswa_nisn)||0)+1); });
+  const catatan = new Map(), set = new Set();
+  km.forEach((k, nisn)=>{
+    const d = dm.get(nisn), cat = [];
+    if(tag.has(nisn)) cat.push(`${tag.get(nisn)} Nilai Akhir disesuaikan`);
+    if(d && d.peringkat!==k.peringkat) cat.push(`peringkat ${d.peringkat} ➜ ${k.peringkat}`);
+    else if(d && Math.abs(d.rata-k.rata)>1e-9) cat.push(`rata-rata ${f2(d.rata)} ➜ ${f2(k.rata)}`);
+    if(cat.length){ set.add(nisn); catatan.set(nisn, cat.join(' • ')); }
+  });
+  return { set, catatan };
+}
+function pgpCetakRaporBerubah(){
+  if(!PGP) return alert('Klik "Tampilkan Siswa" dulu.');
+  if(!pgpKonteksSama()) return alert(PESAN_CTX_BEDA);
+  const c = PGP.c, { set, catatan } = pgpDaftarRaporBerubah(c, PGP.jurPilih);
+  if(!set.size) return alert('Belum ada rapor yang berubah. Rapor berubah bila Nilai Akhir siswa disesuaikan atau peringkatnya bergeser karena pengaturan ini.');
+  const daftar = daftarSiswaNilai.filter(x=>!x.nonaktif && x.kelasRomawi===c.kelas && x.programLabel===c.program && set.has(x.nisn));
+  bukaChecklistRapor(daftar, c.ta, c.smt, c.kelas, '', { judul:'Cetak ulang rapor yang berubah', tercentang:set, catatan,
+    pengantar:`${daftar.length} siswa nilai atau peringkatnya berubah${PGP.jurPilih ? ' (jurusan '+esc2(PGP.jurPilih)+')' : ''}. Semua sudah tercentang; hapus centang bila tidak perlu. Peringkat di rapor dihitung per jurusan untuk XI &amp; XII. Cetak ulang dan tarik rapor lama yang sudah dibagikan.` });
 }
 // Alasan otomatis di menu Peringkat Kelas: dari pengaturan peringkat, nilai manual, nilai sama, atau hitungan sistem.
 function pgpAlasanOtomatis(x, c){
