@@ -794,6 +794,7 @@ nav.sidebar.mencari .subjudul{display:none;}
         <div class="item" data-tab="tampilmapel" onclick="showTab('tampilmapel')">Mapel Tampil di Rapor</div>
         <div class="item" data-tab="rekapnilai" onclick="showTab('rekapnilai')">Raport Siswa</div>
         <div class="item" data-tab="coverrapor" onclick="showTab('coverrapor')">Cover Rapor</div>
+        <div class="item" data-tab="labelnama" onclick="showTab('labelnama')">Label Nama Rapor</div>
         <div class="item" data-tab="kenaikan" onclick="showTab('kenaikan')">Kenaikan Kelas</div>
         <div class="subjudul">Riwayat</div>
         <div class="item" data-tab="laporan" onclick="showTab('laporan')">Laporan Siswa</div>
@@ -1948,6 +1949,36 @@ nav.sidebar.mencari .subjudul{display:none;}
     </section>
 
     <!-- ===== TAB: TRANSKRIP NILAI ===== -->
+    <section id="tab-labelnama" class="hidden">
+      <h2>Label Nama Rapor</h2>
+      <p class="muted">Label untuk sampul rapor, ukuran <b>8,5 &times; 2,8 cm</b>, 20 label per lembar A4. Saat mencetak pilih kertas A4 dan skala <b>100%</b>.</p>
+      <div class="card">
+        <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+          <div class="field"><label>Program</label>
+            <select id="lb-prog" onchange="lbIsiKelas()"><option value="">Paket B dan Paket C</option><option value="PAKET_B">Paket B (setara SMP)</option><option value="PAKET_C">Paket C (setara SMA)</option></select></div>
+          <div class="field"><label>Kelas / Rombel</label><select id="lb-kelas" onchange="lbRender()"><option value="">Semua kelas</option></select></div>
+          <div class="field"><label>Cari Siswa (nama / NISN)</label><input type="text" id="lb-cari" placeholder="Ketik nama atau NISN..." oninput="lbRender()" /></div>
+          <div class="field"><label>Warna Paket C</label>
+            <select id="lb-gaya" onchange="lbPratinjau()"><option value="latar">Pita kuning, tulisan hitam</option><option value="teks">Tulisan kuning, pita gelap</option></select></div>
+        </div>
+        <div style="border:1px solid #dbe2ee;border-radius:10px;padding:10px;margin-bottom:12px;">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+            <label style="display:flex;gap:6px;align-items:center;margin:0;cursor:pointer;"><input type="checkbox" id="lb-semua" style="width:auto;margin:0;" onchange="lbCentangSemua(this.checked)"><b>Pilih semua (sesuai filter)</b></label>
+            <span class="muted" id="lb-jumlah"></span>
+            <button class="btn outline" style="padding:4px 10px;margin-left:auto;" onclick="lbKosongkan()">Kosongkan pilihan</button>
+          </div>
+          <div id="lb-daftar" style="max-height:220px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 12px;"></div>
+        </div>
+        <div class="toolbar" style="margin:0;">
+          <button class="btn gold" onclick="lbCetak(false)">🖨 Cetak yang Dicentang</button>
+          <button class="btn gold" onclick="lbCetak(true)">🖨 Cetak Semua (terfilter)</button>
+          <button class="btn outline" onclick="lbMuatUlang()">↻ Muat Ulang Data</button>
+          <span class="error" id="lb-info"></span>
+        </div>
+      </div>
+      <div class="card"><h3 style="margin:0 0 8px;">Pratinjau (ukuran asli)</h3><div id="lb-pratinjau" style="display:flex;gap:12px;flex-wrap:wrap;overflow-x:auto;"></div></div>
+    </section>
+
     <section id="tab-coverrapor" class="hidden">
       <h2>Cover Rapor</h2>
       <p class="muted">Cetak cover rapor dengan urutan: <b>Cover</b> &rarr; <b>Identitas Sekolah</b> &rarr; <b>Identitas Peserta Didik</b>. Data siswa diambil dari Data Siswa yang sudah ada; setiap bagian punya tombol <b>Edit</b>.</p>
@@ -3457,7 +3488,7 @@ const ALUR_TAHAP = [
   { nama:'Pelaksanaan Ujian', pendek:'Ujian', ikon:'monitor', langkah:[['Buat Paket Ujian','paket','box'],['Jadwal Ujian','jadwal','cal'],['Kartu Peserta Ujian','kartupeserta','idcard'],['Daftar & Cetak','daftar','printer'],['Monitoring Ujian','monitor','monitor'],['Ujian Terlaksana','terlaksana','flag']] },
   { nama:'Penilaian', pendek:'Penilaian', ikon:'clip', langkah:[['Penilaian Tugas','nilaitugas','clip'],['Hasil Ujian Online','hasil','chart'],['Ujian Cetak & Nilai Manual','manual','pencil'],['Belum Mengikuti Ujian','belumujian','clock'],['Paket Remedial','paketremedial','refresh']] },
   { nama:'Olah Nilai', pendek:'Olah Nilai', ikon:'calc', langkah:[['Rekap Absen Semester','rekapabsen','calcheck'],['Catatan Pelanggaran','pelanggaran','alert'],['Surat Panggilan Orang Tua','suratpanggilan','mail'],['Input Nilai Tambahan','inputnilai','plus'],['Perlu Remedial','remedial','down'],['Katrol Nilai','katrol','trend'],['Nilai Akhir (Ubah Manual)','nilaiakhir','pencil'],['Leger Nilai','leger','table'],['Peringkat Kelas','peringkat','chart'],['Pengaturan Peringkat','pengperingkat','calc']] },
-  { nama:'Rapor & Penutupan', pendek:'Rapor', ikon:'cap', langkah:[['Syarat Rapor','syaratrapor','listcheck'],['Urutan Mapel Rapor','urutmapel','sort'],['Mapel Tampil di Rapor','tampilmapel','eye'],['Cover Rapor','coverrapor','cover'],['Raport Siswa','rekapnilai','cap'],['Serah Terima Rapor','serah','swap'],['Kenaikan Kelas','kenaikan','up'],['Arsip Nilai','arsip','archive']] }
+  { nama:'Rapor & Penutupan', pendek:'Rapor', ikon:'cap', langkah:[['Syarat Rapor','syaratrapor','listcheck'],['Urutan Mapel Rapor','urutmapel','sort'],['Mapel Tampil di Rapor','tampilmapel','eye'],['Cover Rapor','coverrapor','cover'],['Label Nama Rapor','labelnama','cover'],['Raport Siswa','rekapnilai','cap'],['Serah Terima Rapor','serah','swap'],['Kenaikan Kelas','kenaikan','up'],['Arsip Nilai','arsip','archive']] }
 ];
 const ALUR_ORN = {"gear": "<g class=\"l\"><circle cx=\"96\" cy=\"46\" r=\"12\"/><circle cx=\"96\" cy=\"46\" r=\"4\"/><path d=\"M96 26v6M96 60v6M76 46h6M110 46h6M82 32l4 4M106 56l4 4M82 60l4-4M106 36l4-4\"/></g><g class=\"l2\"><path d=\"M20 70h50M20 58h30\"/><circle cx=\"58\" cy=\"58\" r=\"3\"/><circle cx=\"78\" cy=\"70\" r=\"3\"/></g>", "bookopen": "<g class=\"l\"><path d=\"M96 34c-10-6-22-8-36-8v44c14 0 26 2 36 8 10-6 22-8 36-8V26c-14 0-26 2-36 8ZM96 34v44\"/></g><g class=\"l2\"><path d=\"M30 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z\"/></g>", "monitor": "<rect class=\"s\" x=\"62\" y=\"14\" width=\"56\" height=\"70\" rx=\"6\"/><g class=\"l\"><circle cx=\"76\" cy=\"36\" r=\"4\"/><circle cx=\"92\" cy=\"36\" r=\"4\"/><circle cx=\"108\" cy=\"36\" r=\"4\"/><circle cx=\"76\" cy=\"52\" r=\"4\"/><circle cx=\"92\" cy=\"52\" r=\"4\"/><circle cx=\"108\" cy=\"52\" r=\"4\"/></g><circle class=\"nd\" cx=\"92\" cy=\"36\" r=\"2.2\"/><circle class=\"nd\" cx=\"76\" cy=\"52\" r=\"2.2\"/><path class=\"l2\" d=\"M72 70h36\"/>", "clip": "<rect class=\"s\" x=\"66\" y=\"12\" width=\"48\" height=\"66\" rx=\"6\"/><g class=\"l\"><path d=\"M76 30l4 4 7-8M76 48l4 4 7-8M76 66l4 4 7-8\"/></g><g class=\"l2\"><path d=\"M94 32h14M94 50h14M94 68h14\"/></g>", "calc": "<g class=\"l\"><path d=\"M24 78 48 62 70 68 94 40 122 18\"/></g><circle class=\"nd\" cx=\"122\" cy=\"18\" r=\"3\"/><g class=\"l2\"><path d=\"M24 84h100M24 84V20\"/></g><g fill=\"var(--a2)\" opacity=\".55\"><rect x=\"40\" y=\"66\" width=\"7\" height=\"18\"/><rect x=\"60\" y=\"58\" width=\"7\" height=\"26\"/><rect x=\"80\" y=\"48\" width=\"7\" height=\"36\"/><rect x=\"100\" y=\"36\" width=\"7\" height=\"48\"/></g>", "cap": "<g class=\"l2\"><path d=\"M60 40l36-18 36 18-36 18Z\"/><path d=\"M74 48v16c0 5 10 10 22 10s22-5 22-10V48M132 40v20\"/></g><circle class=\"nd\" cx=\"132\" cy=\"62\" r=\"3\"/><g class=\"l\"><circle cx=\"30\" cy=\"30\" r=\"12\"/><path d=\"m24 30 4 4 8-8\"/></g>"};
 function alurPeriode(){
@@ -3987,7 +4018,7 @@ function showTab(tab){
   if((tab==='user' || tab==='cadangan') && !ADALAH_SUPER) return; // khusus Super Admin (server juga menolak)
   if((tab==='sekolah' || tab==='siswa' || tab==='monsiswa') && !(ADALAH_ADMIN || ADALAH_SUPER)) return; // khusus admin / super admin
   document.querySelectorAll('nav .item').forEach(i=>i.classList.toggle('active', i.dataset.tab===tab));
-  ['dashboard','coverrapor','jadwal','kartupeserta','bank','cptp','rpp','modul','lkpd','pengpa','tugas','nilaitugas','syaratrapor','pelanggaran','suratpanggilan','kenaikan','paket','daftar','paketremedial','terlaksana','pending','manual','monitor','monsiswa','hasil','belumujian','mapel','laporan','rekapnilai','leger','remedial','katrol','nilaiakhir','peringkat','pengperingkat','transkrip','inputnilai','urutmapel','tampilmapel','rekapabsen','pengnilai','rekap','arsip','ttd','user','cadangan','sekolah','siswa'].forEach(t=>{
+  ['dashboard','coverrapor','labelnama','jadwal','kartupeserta','bank','cptp','rpp','modul','lkpd','pengpa','tugas','nilaitugas','syaratrapor','pelanggaran','suratpanggilan','kenaikan','paket','daftar','paketremedial','terlaksana','pending','manual','monitor','monsiswa','hasil','belumujian','mapel','laporan','rekapnilai','leger','remedial','katrol','nilaiakhir','peringkat','pengperingkat','transkrip','inputnilai','urutmapel','tampilmapel','rekapabsen','pengnilai','rekap','arsip','ttd','user','cadangan','sekolah','siswa'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('nav .group').forEach(g=>{
@@ -3997,6 +4028,7 @@ function showTab(tab){
   });
   if(tab==='dashboard') loadDashboard();
   if(tab==='coverrapor') crBuka().then(crRender);
+  if(tab==='labelnama') lbBuka();
   if(tab==='cptp') loadCpTp();
   if(tab==='rpp' || tab==='modul' || tab==='lkpd') PA.buka(tab);
   if(tab==='pengpa') PA.bukaPengaturan();
@@ -12893,6 +12925,108 @@ async function crCetakSemua(daftar){
   const peta = await crAmbilExtra(list.map(s=>s.nisn));
   const isi = list.map(s=>{ const ex = peta.get(s.nisn)||{}; return crHtmlCover(s,ex)+crHtmlSekolah()+crHtmlSiswa(s,ex,ttd); }).join('');
   win.document.open(); win.document.write(crDokumen(isi, 'Cover Rapor - '+list.length+' siswa')); win.document.close();
+}
+
+// ---------- LABEL NAMA SAMPUL RAPOR (8,5 x 2,8 cm; A4 isi 20 label) ----------
+// Data siswa sama dengan Cover Rapor (tabel students, status AKTIF).
+const LB_PROGRAM = { PAKET_B:'PAKET B SETARA SMP', PAKET_C:'PAKET C SETARA SMA' };
+const lbEsc = t => String(t==null?'':t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lbKanvas = null;
+// Satu label sebagai SVG (1 satuan = 0,1 mm). Warna SVG ikut tercetak walau "Grafik latar belakang" dimatikan.
+function lbSvg(s, gayaC){
+  const C = s.program==='PAKET_C', kuningTeks = C && gayaC==='teks';
+  const latar = !C ? '#7ecbf0' : kuningTeks ? '#14233c' : '#ffd814';
+  const warnaJudul = kuningTeks ? '#ffd814' : '#111';
+  const teks = (isi, y, ukuran, tebal, huruf, warna, maks) => {
+    lbKanvas = lbKanvas || document.createElement('canvas').getContext('2d');
+    lbKanvas.font = `${tebal} ${ukuran}px ${huruf}`;
+    const paksa = lbKanvas.measureText(isi).width > maks ? ` textLength="${maks}" lengthAdjust="spacingAndGlyphs"` : '';
+    return `<text x="425" y="${y}" text-anchor="middle" font-family="${huruf}" font-size="${ukuran}" font-weight="${tebal}" fill="${warna}"${paksa}>${lbEsc(isi)}</text>`;
+  };
+  const F = "Calibri,Carlito,Arial,sans-serif", FJ = "'Arial Black','Roboto Black',Roboto,Arial,sans-serif";
+  return `<svg class="lbl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 280" width="85mm" height="28mm">
+    <rect width="850" height="280" fill="#fff"/><rect width="850" height="82" fill="${latar}"/>
+    <rect y="132" width="850" height="54" fill="#dfe3e8"/><rect y="232" width="850" height="48" fill="#e6e9ed"/>
+    ${teks(LB_PROGRAM[s.program], 59, 52, 900, FJ, warnaJudul, 800)}
+    ${teks('NAMA PESERTA DIDIK', 119, 37, 400, F, '#111', 800)}
+    ${teks(String(s.nama||'').trim().toUpperCase(), 174, 46, 700, F, '#111', 810)}
+    ${teks('NIPD/NISN', 221, 36, 400, F, '#111', 800)}
+    ${teks(`${s.nipd||'-'}  /  ${s.nisn||'-'}`, 269, 38, 400, F, '#111', 800).replace('<text ','<text xml:space="preserve" ')}
+    <rect x="1" y="1" width="848" height="278" fill="none" stroke="#555" stroke-width="2"/></svg>`;
+}
+const CSS_LABEL = `
+  *{box-sizing:border-box;}
+  body{margin:0;background:#eee;font-family:Arial,sans-serif;}
+  .lbhal{width:210mm;height:296mm;padding:8mm 17.5mm 0;background:#fff;position:relative;overflow:hidden;display:grid;grid-template-columns:85mm 85mm;grid-auto-rows:28mm;column-gap:5mm;align-content:start;break-after:page;}
+  .lbhal:last-child{break-after:auto;}
+  .lbhal svg.lbl{display:block;width:85mm;height:28mm;}
+  .lbket{position:absolute;left:4mm;top:8mm;writing-mode:vertical-rl;font-size:8pt;color:#777;}
+  .lbbar{position:fixed;top:10px;right:10px;background:#fff;border:1px solid #999;border-radius:8px;padding:8px 12px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:230px;}
+  @media screen{ .lbhal{margin:10px auto;box-shadow:0 1px 6px rgba(0,0,0,.3);} }
+  @page{ size:A4; margin:0; }
+  @media print{ body{background:#fff;} .lbbar{display:none;} *{-webkit-print-color-adjust:exact;print-color-adjust:exact;} }`;
+// Tiap rombel mulai di halaman baru supaya mudah dibagikan; nama rombel tercetak kecil di tepi kiri (ikut terbuang).
+function lbHalaman(daftar, gayaC){
+  const grup = new Map();
+  [...daftar].sort((a,b)=>a.program.localeCompare(b.program) || String(a.kelas||'').localeCompare(String(b.kelas||''),'id',{numeric:true}) || String(a.nama).localeCompare(String(b.nama),'id'))
+    .forEach(s=>{ const k = s.program+'|'+String(s.kelas||'').trim(); if(!grup.has(k)) grup.set(k, []); grup.get(k).push(s); });
+  let html = '';
+  for(const [k, isi] of grup){
+    const [prog, kelas] = k.split('|');
+    for(let i=0;i<isi.length;i+=20) html += `<div class="lbhal"><div class="lbket">${prog==='PAKET_B'?'Paket B':'Paket C'} &middot; Kelas ${lbEsc(kelas||'-')}</div>${isi.slice(i,i+20).map(s=>lbSvg(s,gayaC)).join('')}</div>`;
+  }
+  return html;
+}
+function lbDokumen(daftar, gayaC, judul){
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${lbEsc(judul)}</title><style>${CSS_LABEL}</style></head><body>
+    <div class="lbbar"><button onclick="window.print()">Cetak / Simpan PDF</button><div>Kertas A4, skala <b>100%</b> (jangan "Sesuaikan halaman").</div></div>${lbHalaman(daftar, gayaC)}</body></html>`;
+}
+const lbPilihan = new Set();   // NISN tidak selalu ada, jadi kunci memakai NIPD + NISN + nama
+const lbKunci = s => `${s.nipd||''}|${s.nisn||''}|${s.nama}`;
+const lbGaya = () => crEl('lb-gaya').value;
+function lbTersaring(){
+  const prog = crEl('lb-prog').value, kls = crEl('lb-kelas').value, q = crEl('lb-cari').value.trim().toLowerCase();
+  return crList.filter(s=>LB_PROGRAM[s.program] && (!prog || s.program===prog) && (!kls || String(s.kelas||'').trim()===kls)
+    && (!q || String(s.nama).toLowerCase().includes(q) || String(s.nisn||'').includes(q)));
+}
+async function lbBuka(){
+  if(!crSiapList) await crMuatDaftar();
+  crEl('lb-info').textContent = crSiapList ? '' : 'Data siswa gagal dimuat. Tekan Muat Ulang Data.';
+  lbIsiKelas();
+}
+async function lbMuatUlang(){ crSiapList = false; await lbBuka(); }
+function lbIsiKelas(){
+  const prog = crEl('lb-prog').value, sel = crEl('lb-kelas'), prev = sel.value;
+  const kelas = [...new Set(crList.filter(s=>LB_PROGRAM[s.program] && (!prog || s.program===prog)).map(s=>String(s.kelas||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+  sel.innerHTML = '<option value="">Semua kelas</option>' + kelas.map(k=>`<option>${lbEsc(k)}</option>`).join('');
+  if(kelas.includes(prev)) sel.value = prev;
+  lbRender();
+}
+function lbRender(){
+  const list = lbTersaring();
+  crEl('lb-daftar').innerHTML = list.map(s=>`<label style="display:flex;gap:6px;align-items:center;margin:0;padding:3px 0;cursor:pointer;font-weight:normal;"><input type="checkbox" style="width:auto;margin:0;flex:none;" value="${lbEsc(lbKunci(s))}" ${lbPilihan.has(lbKunci(s))?'checked':''} onchange="lbCentang(this.value,this.checked)"><span>${lbEsc(s.nama)} <span class="muted">${lbEsc(s.kelas||'')}</span></span></label>`).join('') || '<span class="muted">Tidak ada siswa pada filter ini.</span>';
+  lbHitung(); lbPratinjau();
+}
+function lbHitung(){
+  const list = lbTersaring(), n = crList.filter(s=>lbPilihan.has(lbKunci(s))).length;
+  const semua = crEl('lb-semua'), t = list.filter(s=>lbPilihan.has(lbKunci(s))).length;
+  semua.checked = !!list.length && t===list.length; semua.indeterminate = t>0 && t<list.length;
+  crEl('lb-jumlah').textContent = `${list.length} siswa pada filter, ${n} dicentang`;
+}
+function lbPratinjau(){
+  const dipilih = crList.filter(s=>lbPilihan.has(lbKunci(s)) && LB_PROGRAM[s.program]);
+  const list = (dipilih.length ? dipilih : lbTersaring());
+  const contoh = ['PAKET_B','PAKET_C'].map(p=>list.find(s=>s.program===p)).filter(Boolean);
+  crEl('lb-pratinjau').innerHTML = contoh.map(s=>lbSvg(s,lbGaya())).join('') || '<span class="muted">Belum ada data untuk ditampilkan.</span>';
+}
+function lbCentang(k, ya){ if(ya) lbPilihan.add(k); else lbPilihan.delete(k); lbHitung(); lbPratinjau(); }
+function lbCentangSemua(ya){ lbTersaring().forEach(s=>ya ? lbPilihan.add(lbKunci(s)) : lbPilihan.delete(lbKunci(s))); lbRender(); }
+function lbKosongkan(){ lbPilihan.clear(); lbRender(); }
+async function lbCetak(semua){
+  const list = semua ? lbTersaring() : crList.filter(s=>lbPilihan.has(lbKunci(s)) && LB_PROGRAM[s.program]);
+  if(!list.length) return alert(semua ? 'Tidak ada siswa pada filter ini.' : 'Centang minimal satu siswa.');
+  const win = await bukaJendelaCetak(); if(!win) return;
+  win.document.open(); win.document.write(lbDokumen(list, lbGaya(), 'Label Nama Rapor - '+list.length+' siswa')); win.document.close();
 }
 
 // Header & footer cetak dibuat sendiri (bukan bawaan browser): header = judul dokumen (tanpa tanggal/jam),
