@@ -692,6 +692,23 @@ nav.sidebar.mencari .subjudul{display:none;}
 .alur{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-size:12.5px;}
 .alur .btn{padding:4px 10px;font-size:12.5px;}
 </style>
+<style>
+/* TAMPILAN CERAH */
+.hero,:root[data-tema] .hero{background:linear-gradient(120deg,#0057FF,#7A1FF0 55%,#E5006E)!important;box-shadow:0 14px 34px rgba(122,31,240,.35);color:#fff}
+.hero::after{display:none!important}
+.hero h1,.hero h1 em,:root[data-tema] .hero h1 em{color:#FFE600!important;-webkit-text-fill-color:#FFE600;background:none!important}
+.hero .hero-sub,.hero .hero-motto,.hero .hero-status{color:#fff!important}
+.hero svg.art,:root[data-tema] .hero svg.art{display:block!important;width:min(360px,32vw);height:auto}
+.hero svg.arte,:root[data-tema] .hero svg.arte{display:none!important}
+.hero .qb,:root[data-tema] .hero .qb{background:#fff!important;color:#24106B!important;border-radius:999px}
+.hero .qb.a{background:#FFE600!important}
+.hero .qb option{color:#24106B;background:#fff}
+.dash-row .card,#alur{border-radius:18px;border-top:5px solid #0057FF;box-shadow:0 8px 24px rgba(36,16,107,.10)}
+.dash-row .card:nth-child(2){border-top-color:#E5006E}
+#alur{border-top-color:#00C27A}
+.dash-row .cta{background:linear-gradient(90deg,#0057FF,#7A1FF0)!important;color:#fff!important;border-radius:999px}
+@media(max-width:1080px){.hero svg.art,:root[data-tema] .hero svg.art{display:none!important}}
+</style>
 </head>
 <body>
 
@@ -840,27 +857,7 @@ nav.sidebar.mencari .subjudul{display:none;}
             <button type="button" class="qb c" onclick="loadDashboard()">&#x21BB; Segarkan</button>
           </div>
         </div>
-        <svg class="art" viewBox="0 0 300 170" aria-hidden="true">
-          <circle cx="182" cy="86" r="80" fill="#fff" opacity=".07"/><circle cx="182" cy="86" r="62" fill="#fff" opacity=".07"/>
-          <!-- lembar ujian -->
-          <g transform="rotate(-9 52 92)"><rect x="10" y="40" width="80" height="102" rx="9" fill="#fff"/><rect x="22" y="53" width="42" height="7" rx="3.5" fill="#1B4FBF"/>
-            <path d="M22 72h56M22 84h44M42 104h34M42 122h26" stroke="#CFDDF5" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="28" cy="104" r="6" fill="none" stroke="#1B4FBF" stroke-width="2"/><circle cx="28" cy="122" r="7" fill="#F7C21B"/><path d="m25 122 2.2 2.4 4.2-4.6" fill="none" stroke="#2E1A00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-          <!-- bola dunia -->
-          <g fill="none" stroke="#1B4FBF" stroke-width="1.6"><circle cx="182" cy="84" r="42" fill="#fff"/><ellipse cx="182" cy="84" rx="20" ry="42"/><path d="M182 42v84M140 84h84M147 62q35 12 70 0M147 106q35-12 70 0"/></g>
-          <!-- mata pena -->
-          <path d="M182 66l15 30-8 22h-14l-8-22Z" fill="#F7C21B" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M182 68v24" stroke="#2E1A00" stroke-width="1.6"/><circle cx="182" cy="96" r="3.6" fill="#2E1A00"/>
-          <!-- buku terbuka -->
-          <path d="M108 122q40-12 74 12q34-24 74-12v30q-40-10-74 12q-34-22-74-12Z" fill="#F7C21B"/>
-          <path d="M115 116q38-10 67 14q29-24 67-14v28q-38-8-67 14q-29-22-67-14Z" fill="#fff"/>
-          <path d="M182 130v28M126 126q22-2 42 9M126 137q22-2 42 9M196 135q20-11 42-9M196 146q20-11 42-9" fill="none" stroke="#9DB6E8" stroke-width="2" stroke-linecap="round"/>
-          <!-- topi toga -->
-          <path d="M155 34v13q27 13 54 0V34Z" fill="#0C2A66"/><path d="M128 28l54-22 54 22-54 22Z" fill="#0C2A66" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M182 28l40 8v24" fill="none" stroke="#F7C21B" stroke-width="2.2" stroke-linejoin="round"/><path d="M218 58h8l3 14h-14Z" fill="#F7C21B"/>
-          <!-- bintang -->
-          <path d="M112 24l3 7 7 3-7 3-3 7-3-7-7-3 7-3ZM262 44l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#F7C21B"/>
-          <path d="M270 100l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2ZM98 62l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2Z" fill="#fff" opacity=".8"/>
-        </svg>
+        <svg class="art" viewBox="0 0 300 170" aria-hidden="true"><circle cx="150" cy="84" r="82" fill="#fff" opacity=".14"/><g transform="translate(82 62) scale(1)"><path d="M-17 62V34Q-17 20 0 20T17 34V62Z" fill="#00E08A"/><path d="M-14 34L-30 12M14 34L30 12" stroke="#00E08A" stroke-width="9" stroke-linecap="round"/><circle cy="4" r="13" fill="#FFD9B0"/><path d="M-12-7v7q12-7 24 0v-7Z" fill="#00694A"/><path d="M-24-10L0-21l24 11L0 1Z" fill="#00694A" stroke="#fff" stroke-width="1.5"/><path d="M17-8v15" stroke="#FFD600" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(218 62) scale(1)"><path d="M-17 62V34Q-17 20 0 20T17 34V62Z" fill="#FF8A00"/><path d="M-14 34L-30 12M14 34L30 12" stroke="#FF8A00" stroke-width="9" stroke-linecap="round"/><circle cy="4" r="13" fill="#FFD9B0"/><path d="M-12-7v7q12-7 24 0v-7Z" fill="#B23B00"/><path d="M-24-10L0-21l24 11L0 1Z" fill="#B23B00" stroke="#fff" stroke-width="1.5"/><path d="M17-8v15" stroke="#FFD600" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(150 39) scale(1.25)"><path d="M-17 62V34Q-17 20 0 20T17 34V62Z" fill="#00D4FF"/><path d="M-14 34L-30 12M14 34L30 12" stroke="#00D4FF" stroke-width="9" stroke-linecap="round"/><circle cy="4" r="13" fill="#FFD9B0"/><path d="M-12-7v7q12-7 24 0v-7Z" fill="#10218B"/><path d="M-24-10L0-21l24 11L0 1Z" fill="#10218B" stroke="#fff" stroke-width="1.5"/><path d="M17-8v15" stroke="#FFD600" stroke-width="2.5" stroke-linecap="round"/></g><path d="M36 114q62-18 114 16q52-34 114-16v34q-58-14-114 14q-56-28-114-14Z" fill="#FF2D87"/><path d="M46 108q58-14 104 18q46-32 104-18v32q-54-10-104 14q-50-24-104-14Z" fill="#fff"/><path d="M150 126v28M62 122q36-4 70 13M168 135q34-17 70-13" fill="none" stroke="#B9C8FF" stroke-width="3" stroke-linecap="round"/><path d="M34 30l4 9 9 4-9 4-4 9-4-9-9-4 9-4ZM266 22l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#FFD600"/></svg>
         <svg class="arte" viewBox="0 0 430 250" aria-hidden="true">
         <!-- jalur sirkuit -->
         <path class="dim" d="M150 120h40l14-14h30M150 160h60l16 16h40M380 60h-46l-12 12"/>
