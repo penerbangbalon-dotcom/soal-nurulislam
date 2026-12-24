@@ -40,8 +40,19 @@ function bungkus(teks, maks){
   return baris.slice(0,4);
 }
 
+// Huruf sambung tidak terbaca bila kapital semua: ubah jadi Huruf Awal Kapital.
+const rapikanNama = s => s===s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s.\-])(\p{L})/gu, (m,a,b)=>a+b.toUpperCase()) : s;
+// Ukur lebar nama yang sebenarnya, lalu kecilkan sampai muat di garis nama.
+function ukuranNama(nama){
+  const g = document.createElement('canvas').getContext('2d');
+  g.font = '132px "Great Vibes", cursive';
+  const lebar = g.measureText(nama).width || 1;
+  return Math.floor(Math.min(132, 132*960/lebar));
+}
+
 function gambar(baris, urut){
-  const [nama, khusus] = baris.split('|').map(s=>s.trim());
+  let [nama, khusus] = baris.split('|').map(s=>s.trim());
+  nama = rapikanNama(nama);
   const n = pilih, v = id => $(id).value.trim();
   const utama = n===1?'#8a6d0f':n===2?'#111':'#2b303d', teks = n===1?'#033576':n===2?'#111':'#2b303d';
   const judulFont = n===3?'Poppins':n===1?'EB Garamond':'Cinzel';
@@ -61,7 +72,7 @@ function gambar(baris, urut){
   ${t(800,358,'PENGHARGAAN',52,judulFont,utama,'letter-spacing="9"')}
   ${nomor?t(800,403,'Nomor: '+nomor,22,'Poppins',teks):''}
   ${t(800,452,'Diberikan kepada:',29,'EB Garamond',teks,'font-weight="700"')}
-  ${t(800,600,nama,Math.min(132,Math.floor(2100/Math.max(nama.length,1))),'Great Vibes',n===1?'#8a6d0f':n===2?'#0a3155':'#2b303d')}
+  ${t(800,600,nama,ukuranNama(nama),'Great Vibes',n===1?'#8a6d0f':n===2?'#0a3155':'#2b303d')}
   ${r(360,648,880,2,'#111')}
   ${bungkus(khusus || v('isi'),72).map((b,i)=>t(800,710+i*40,b,29,'EB Garamond',teks)).join('')}
   ${t(1190,855,[v('kota'),tgl].filter(Boolean).join(', '),23,'EB Garamond',teks)}
@@ -112,6 +123,7 @@ function ikutTanggalRapor(){
   if(v && v!==tglRaporTerakhir){ $('tgl').value = tglRaporTerakhir = v; }
 }
 
+const muatFontNama = () => document.fonts.load('132px "Great Vibes"').catch(()=>{});
 function cetak(){
   const nama = daftarNama();
   if(!nama.length) return alert('Isi nama penerima terlebih dahulu.');
@@ -160,7 +172,8 @@ window.PIAGAM = {
   async buka(){
     if(!siap){
       siap = true;
-      const l = document.createElement('link'); l.rel='stylesheet'; l.href=FONT; document.head.appendChild(l);
+      const l = document.createElement('link'); l.rel='stylesheet'; l.href=FONT; const dimuat = new Promise(ok=>{ l.onload = l.onerror = ok; });
+      document.head.appendChild(l); await dimuat;
       $('tgl').value = new Date().toLocaleDateString('en-CA');
       $('kota').value = SEKOLAH.kota_ttd || '';
       $('jab1').value = SEKOLAH.jabatan_kepala || 'Kepala PKBM';
@@ -170,7 +183,7 @@ window.PIAGAM = {
       try{ ttd = await ambilTtd('kepala_pkbm',''); if(ttd && ttd.ttd_base64){ ttdPotong = await potongTepi(ttd.ttd_tebal_src||ttd.ttd_base64); $('pakaittd').checked = true; } }catch(e){}
       if(ttd && ttd.nama && !$('nama1').value) $('nama1').value = ttd.nama;
     }
-    ikutTanggalRapor(); await muatLogo(); render();
+    ikutTanggalRapor(); await muatFontNama(); await muatLogo(); render();
   },
   desain(n){ pilih=n; render(); },
   cetak
