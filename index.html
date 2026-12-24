@@ -795,6 +795,7 @@ nav.sidebar.mencari .subjudul{display:none;}
         <div class="item" data-tab="rekapnilai" onclick="showTab('rekapnilai')">Raport Siswa</div>
         <div class="item" data-tab="coverrapor" onclick="showTab('coverrapor')">Cover Rapor</div>
         <div class="item" data-tab="labelnama" onclick="showTab('labelnama')">Label Nama Rapor</div>
+        <div class="item" data-tab="buatpiagam" onclick="showTab('buatpiagam')">Buat Piagam</div>
         <div class="item" data-tab="kenaikan" onclick="showTab('kenaikan')">Kenaikan Kelas</div>
         <div class="subjudul">Riwayat</div>
         <div class="item" data-tab="laporan" onclick="showTab('laporan')">Laporan Siswa</div>
@@ -1977,6 +1978,32 @@ nav.sidebar.mencari .subjudul{display:none;}
         </div>
       </div>
       <div class="card"><h3 style="margin:0 0 8px;">Pratinjau (ukuran asli)</h3><div id="lb-pratinjau" style="display:flex;gap:12px;flex-wrap:wrap;overflow-x:auto;"></div></div>
+    </section>
+
+    <section id="tab-buatpiagam" class="hidden">
+      <h2>Buat Piagam</h2>
+      <p class="muted">Pilih desain, isi data, lalu cetak (A4 landscape). Logo mengikuti menu Identitas Sekolah.</p>
+      <div class="card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="btn gold" id="pg-d1" onclick="PIAGAM.desain(1)">Bingkai Biru Emas</button>
+          <button class="btn outline" id="pg-d2" onclick="PIAGAM.desain(2)">Gelombang Biru</button>
+          <button class="btn outline" id="pg-d3" onclick="PIAGAM.desain(3)">Segitiga Modern</button>
+        </div>
+        <div class="field"><label>Nama penerima (satu nama per baris = satu piagam)</label><textarea id="pg-daftar" rows="4"></textarea></div>
+        <div class="field"><label>Keterangan penghargaan</label><textarea id="pg-isi" rows="3">Penghargaan ini diberikan sebagai pengakuan atas prestasi, dedikasi, dan kontribusi aktif dalam kegiatan belajar di PKBM.</textarea></div>
+        <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+          <div class="field"><label>Nomor (opsional, {no} = urutan)</label><input type="text" id="pg-nomor" placeholder="{no}/PIAGAM/PKBM-NI/XII/2026"></div>
+          <div class="field"><label>Kota</label><input type="text" id="pg-kota" placeholder=""></div>
+          <div class="field"><label>Tanggal</label><input type="date" id="pg-tgl"></div>
+          <div class="field"><label>Jabatan penanda tangan kiri</label><input type="text" id="pg-jab1" placeholder=""></div>
+          <div class="field"><label>Nama penanda tangan kiri</label><input type="text" id="pg-nama1" placeholder=""></div>
+          <div class="field"><label>Jabatan penanda tangan kanan</label><input type="text" id="pg-jab2" value="Ketua Panitia"></div>
+          <div class="field"><label>Nama penanda tangan kanan</label><input type="text" id="pg-nama2" placeholder=""></div>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="pg-pakaittd" style="width:auto;"> Pakai tanda tangan Kepala yang tersimpan (penanda tangan kiri)</label>
+        <button class="btn gold" onclick="PIAGAM.cetak()">Cetak / Simpan PDF</button>
+      </div>
+      <div id="pg-pratinjau" style="max-width:900px;box-shadow:0 2px 14px rgba(0,0,0,.18);"></div>
     </section>
 
     <section id="tab-coverrapor" class="hidden">
@@ -4018,7 +4045,7 @@ function showTab(tab){
   if((tab==='user' || tab==='cadangan') && !ADALAH_SUPER) return; // khusus Super Admin (server juga menolak)
   if((tab==='sekolah' || tab==='siswa' || tab==='monsiswa') && !(ADALAH_ADMIN || ADALAH_SUPER)) return; // khusus admin / super admin
   document.querySelectorAll('nav .item').forEach(i=>i.classList.toggle('active', i.dataset.tab===tab));
-  ['dashboard','coverrapor','labelnama','jadwal','kartupeserta','bank','cptp','rpp','modul','lkpd','pengpa','tugas','nilaitugas','syaratrapor','pelanggaran','suratpanggilan','kenaikan','paket','daftar','paketremedial','terlaksana','pending','manual','monitor','monsiswa','hasil','belumujian','mapel','laporan','rekapnilai','leger','remedial','katrol','nilaiakhir','peringkat','pengperingkat','transkrip','inputnilai','urutmapel','tampilmapel','rekapabsen','pengnilai','rekap','arsip','ttd','user','cadangan','sekolah','siswa'].forEach(t=>{
+  ['dashboard','buatpiagam','coverrapor','labelnama','jadwal','kartupeserta','bank','cptp','rpp','modul','lkpd','pengpa','tugas','nilaitugas','syaratrapor','pelanggaran','suratpanggilan','kenaikan','paket','daftar','paketremedial','terlaksana','pending','manual','monitor','monsiswa','hasil','belumujian','mapel','laporan','rekapnilai','leger','remedial','katrol','nilaiakhir','peringkat','pengperingkat','transkrip','inputnilai','urutmapel','tampilmapel','rekapabsen','pengnilai','rekap','arsip','ttd','user','cadangan','sekolah','siswa'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('nav .group').forEach(g=>{
@@ -4029,6 +4056,7 @@ function showTab(tab){
   if(tab==='dashboard') loadDashboard();
   if(tab==='coverrapor') crBuka().then(crRender);
   if(tab==='labelnama') lbBuka();
+  if(tab==='buatpiagam') PIAGAM.buka();
   if(tab==='cptp') loadCpTp();
   if(tab==='rpp' || tab==='modul' || tab==='lkpd') PA.buka(tab);
   if(tab==='pengpa') PA.bukaPengaturan();
@@ -17800,5 +17828,6 @@ function dashHero(d){
 }
 </script>
 <script src="perangkat-ajar.js?v=28"></script>
+<script src="piagam-buat.js"></script>
 </body>
 </html>
