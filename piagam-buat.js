@@ -3,7 +3,7 @@
 const $ = id => document.getElementById('pg-'+id);
 const x = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FONT = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700&family=Poppins:wght@400;600;800&family=EB+Garamond:wght@400;700&display=swap';
-const DESAIN = { 1:'Bingkai Biru Emas', 2:'Gelombang Biru', 3:'Segitiga Modern' };
+const DESAIN = { 1:'Bingkai Biru Emas', 2:'Gelombang Biru', 3:'Segitiga Modern', 4:'Biru Sekolah', 5:'Batik Biru', 6:'Merah Biru', 7:'Hijau Tosca', 8:'Hitam Emas', 9:'Heksagon Biru', 10:'Islami Hijau Emas', 11:'Gelombang Ungu', 12:'Merah Marun' };
 let pilih = 1, logo = '', ttd = null, siap = false, ttdPotong = '', tglRaporTerakhir = '';
 
 const t = (cx,y,isi,size,font,warna,extra='') => `<text x="${cx}" y="${y}" text-anchor="middle" font-family="${font}" font-size="${size}" fill="${warna}" ${extra}>${x(isi)}</text>`;
@@ -16,7 +16,36 @@ const medali = (cx,cy) => {
 };
 const titik = (a,b) => { let s=''; for(let i=0;i<5;i++) for(let j=0;j<8;j++) s+=`<circle cx="${a+j*26}" cy="${b+i*26}" r="5" fill="#2b303d"/>`; return s; };
 
+// Desain 4-9. Hiasan dijaga di tepi supaya tidak menabrak tulisan.
+const segi = (cx,cy,s,f) => p('M'+[0,1,2,3,4,5].map(i=>`${cx+s*Math.cos(i*Math.PI/3)} ${cy+s*Math.sin(i*Math.PI/3)}`).join('L')+'z',f);
+const garis = (x1,y1,w,h,warna,tebal) => `<rect x="${x1}" y="${y1}" width="${w}" height="${h}" fill="none" stroke="${warna}" stroke-width="${tebal}"/>`;
+const EXTRA = {
+  4: () => r(0,0,1600,1131,'#fff') + garis(112,78,1376,975,'#0b6fb8',6)
+    + p('M18 20H455L150 148H18z','#8fd0ea') + p('M18 20L150 148H18z','#4aa8c8') + p('M1578 1108H1140L1450 978H1578z','#8fd0ea')
+    + r(18,130,30,845,'#06294a') + r(1552,125,30,850,'#06294a') + p('M48 280L95 240V860L48 900z','#1487b5') + p('M1552 390L1505 350V860L1552 820z','#1487b5')
+    + `<g fill="none" stroke="#e3a81c" stroke-width="6"><path d="M1208 45H1514V292M76 836V1088H374"/></g>` + medali(800,930),
+  5: () => { let m=''; for(let a=22;a<215;a+=48) for(let b=22;b<1131;b+=48) m+=`<g fill="#1c3f8f"><ellipse cx="${a}" cy="${b}" rx="20" ry="7" transform="rotate(45 ${a} ${b})"/><ellipse cx="${a}" cy="${b}" rx="20" ry="7" transform="rotate(-45 ${a} ${b})"/></g>`;
+    return r(0,0,1600,1131,'#10296b') + r(0,0,230,1131,'#eef2fb') + m + r(165,70,1365,990,'#fff') + garis(185,90,1325,950,'#4d6599',7) + medali(1385,230); },
+  6: () => r(0,0,1600,1131,'#fff') + p('M0 0H70V760L250 1131H0z','#a51c1c') + p('M70 760L250 1131H330L70 600z','#14355c')
+    + p('M1600 260L1470 520 1600 800z','#e67e22') + p('M1600 520L1420 880 1545 1131H1600z','#14355c') + p('M1420 880L1545 1131H1300z','#a51c1c')
+    + p('M1150 0H1600V78H1185z','#a51c1c') + r(0,0,1150,18,'#14355c'),
+  7: () => r(0,0,1600,1131,'#fff') + p('M0 0H330L0 330z','#0f7c7c') + p('M0 110L250 360 0 610V500L140 360 0 220z','#8bd04a')
+    + p('M0 0H210L150 60z','#0b1f5c') + p('M1600 560L1330 830 1600 1100V960L1470 830 1600 700z','#0f7c7c') + p('M1600 830L1300 1131H1420L1600 950z','#8bd04a'),
+  8: () => r(0,0,1600,1131,'#222') + r(30,30,1540,1071,'#fff') + garis(115,113,1370,935,'#d9b552',3)
+    + p('M1420 0H1600V190z','#e3b64a') + p('M0 941L190 1131H0z','#e3b64a') + p('M1330 0H1385L1600 215V270z','#333') + p('M0 816V870L260 1131H315z','#333') + medali(800,920),
+  9: () => r(0,0,1600,1131,'#dce5f1') + r(50,60,1500,1010,'#fbfcfe')
+    + [[1520,90,105],[1340,30,85],[1545,260,80],[1190,0,50],[75,1040,105],[115,875,75],[260,1110,70],[30,720,45]].map((h,i)=>segi(h[0],h[1],h[2],i%2?'#22344f':'#35618f')).join('')
+    + `<g fill="none" stroke="#35618f" stroke-width="8"><path d="M45 270V85H235M1555 862V1048H1355"/></g>` + medali(225,250),
+  10: () => { let b=''; for(let a=80;a<=1520;a+=60) for(const y of [52,1079]) b+=`<g fill="#d9b552"><path d="M${a-13} ${y-13}h26v26h-26zM${a} ${y-18}l18 18-18 18-18-18z"/></g>`;
+    return r(0,0,1600,1131,'#0b5d45') + r(92,80,1416,975,'#fffdf5') + garis(108,96,1384,946,'#c9a227',4) + b + medali(1345,260); },
+  11: () => r(0,0,1600,1131,'#fff') + p('M0 0H720C520 40 420 190 240 200S60 300 0 420z','#6d28d9') + p('M0 0H520C380 30 300 130 170 140S40 200 0 280z','#a78bfa')
+    + p('M1600 1131H1180C1340 1110 1390 1010 1480 980S1570 880 1600 780z','#6d28d9') + p('M1600 1131H1350C1450 1100 1480 1050 1530 1030S1580 970 1600 920z','#f472b6') + medali(1370,230),
+  12: () => r(0,0,1600,1131,'#7a1020') + r(55,55,1490,1021,'#fffaf0') + garis(78,78,1444,975,'#c9a227',5) + garis(94,94,1412,955,'#7a1020',2)
+    + [[55,55,1,1],[1545,55,-1,1],[55,1076,1,-1],[1545,1076,-1,-1]].map(([a,b,i,j])=>p(`M${a} ${b}h${190*i}L${a} ${b+190*j}z`,'#7a1020')+p(`M${a} ${b}h${110*i}L${a} ${b+110*j}z`,'#c9a227')).join('') + medali(800,920)
+};
+
 function latar(n){
+  if(EXTRA[n]) return EXTRA[n]();
   if(n===1) return r(0,0,1600,1131,'#fff')
     + `<g fill="none" stroke="#c9a100" stroke-width="7"><path d="M50 440V50H450M90 540V1032H842M755 98H1508V586M1558 684V1078H1158"/></g>`
     + `<g fill="none" stroke="#c9a100" stroke-width="14"><path d="M141 590V136H790M1462 541V995H812"/></g>`
@@ -54,9 +83,10 @@ function gambar(baris, urut){
   let [nama, khusus] = baris.split('|').map(s=>s.trim());
   nama = rapikanNama(nama);
   const n = pilih, v = id => $(id).value.trim();
-  const utama = n===1?'#8a6d0f':n===2?'#111':'#2b303d', teks = n===1?'#033576':n===2?'#111':'#2b303d';
+  const WARNA = {4:'#06294a',5:'#10296b',6:'#14355c',7:'#0f7c7c',8:'#8a6420',9:'#22344f',10:'#0b5d45',11:'#5b21b6',12:'#7a1020'};
+  const utama = WARNA[n] || (n===1?'#8a6d0f':n===2?'#111':'#2b303d'), teks = WARNA[n] ? '#1b1b1b' : n===1?'#033576':n===2?'#111':'#2b303d';
   const judulFont = n===3?'Poppins':n===1?'EB Garamond':'Cinzel';
-  const logoPos = n===1?[1270,165]:n===2?[1270,185]:[140,125];
+  const logoPos = n===1?[1270,165]:n===2?[1270,185]:n===3?[140,125]:{4:[200,115],5:[240,135],6:[110,60],7:[1360,70],8:[190,140],9:[1190,190],10:[190,180],11:[1360,400],12:[220,200]}[n];
   const nomor = v('nomor') ? v('nomor').replace('{no}', String(urut).padStart(3,'0')).replace('{bulan}', BULAN_ROMAWI[new Date(v('tgl')||Date.now()).getMonth()]).replace('{tahun}', new Date(v('tgl')||Date.now()).getFullYear()) : '';
   let tgl=''; if(v('tgl')) tgl = new Date(v('tgl')+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
   const sk = (+$('ukuran').value || 100)/100;
@@ -72,7 +102,7 @@ function gambar(baris, urut){
   ${t(800,358,'PENGHARGAAN',52,judulFont,utama,'letter-spacing="9"')}
   ${nomor?t(800,403,'Nomor: '+nomor,22,'Poppins',teks):''}
   ${t(800,452,'Diberikan kepada:',29,'EB Garamond',teks,'font-weight="700"')}
-  ${t(800,600,nama,ukuranNama(nama),'Great Vibes',n===1?'#8a6d0f':n===2?'#0a3155':'#2b303d')}
+  ${t(800,600,nama,ukuranNama(nama),'Great Vibes',WARNA[n]?utama:n===1?'#8a6d0f':n===2?'#0a3155':'#2b303d')}
   ${r(360,648,880,2,'#111')}
   ${bungkus(khusus || v('isi'),72).map((b,i)=>t(800,710+i*40,b,29,'EB Garamond',teks)).join('')}
   ${t(1190,855,[v('kota'),tgl].filter(Boolean).join(', '),23,'EB Garamond',teks)}
