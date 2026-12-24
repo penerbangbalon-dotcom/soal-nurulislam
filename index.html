@@ -692,23 +692,6 @@ nav.sidebar.mencari .subjudul{display:none;}
 .alur{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-size:12.5px;}
 .alur .btn{padding:4px 10px;font-size:12.5px;}
 </style>
-<style>
-/* TAMPILAN CERAH */
-.hero,:root[data-tema] .hero{background:linear-gradient(120deg,#0057FF,#7A1FF0 55%,#E5006E)!important;box-shadow:0 14px 34px rgba(122,31,240,.35);color:#fff}
-.hero::after{display:none!important}
-.hero h1,.hero h1 em,:root[data-tema] .hero h1 em{color:#FFE600!important;-webkit-text-fill-color:#FFE600;background:none!important}
-.hero .hero-sub,.hero .hero-motto,.hero .hero-status{color:#fff!important}
-.hero svg.art,:root[data-tema] .hero svg.art{display:block!important;width:min(360px,32vw);height:auto}
-.hero svg.arte,:root[data-tema] .hero svg.arte{display:none!important}
-.hero .qb,:root[data-tema] .hero .qb{background:#fff!important;color:#24106B!important;border-radius:999px}
-.hero .qb.a{background:#FFE600!important}
-.hero .qb option{color:#24106B;background:#fff}
-.dash-row .card,#alur{border-radius:18px;border-top:5px solid #0057FF;box-shadow:0 8px 24px rgba(36,16,107,.10)}
-.dash-row .card:nth-child(2){border-top-color:#E5006E}
-#alur{border-top-color:#00C27A}
-.dash-row .cta{background:linear-gradient(90deg,#0057FF,#7A1FF0)!important;color:#fff!important;border-radius:999px}
-@media(max-width:1080px){.hero svg.art,:root[data-tema] .hero svg.art{display:none!important}}
-</style>
 </head>
 <body>
 
@@ -857,7 +840,15 @@ nav.sidebar.mencari .subjudul{display:none;}
             <button type="button" class="qb c" onclick="loadDashboard()">&#x21BB; Segarkan</button>
           </div>
         </div>
-        <svg class="art" viewBox="0 0 300 170" aria-hidden="true"><circle cx="150" cy="84" r="82" fill="#fff" opacity=".14"/><g transform="translate(82 62) scale(1)"><path d="M-17 62V34Q-17 20 0 20T17 34V62Z" fill="#00E08A"/><path d="M-14 34L-30 12M14 34L30 12" stroke="#00E08A" stroke-width="9" stroke-linecap="round"/><circle cy="4" r="13" fill="#FFD9B0"/><path d="M-12-7v7q12-7 24 0v-7Z" fill="#00694A"/><path d="M-24-10L0-21l24 11L0 1Z" fill="#00694A" stroke="#fff" stroke-width="1.5"/><path d="M17-8v15" stroke="#FFD600" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(218 62) scale(1)"><path d="M-17 62V34Q-17 20 0 20T17 34V62Z" fill="#FF8A00"/><path d="M-14 34L-30 12M14 34L30 12" stroke="#FF8A00" stroke-width="9" stroke-linecap="round"/><circle cy="4" r="13" fill="#FFD9B0"/><path d="M-12-7v7q12-7 24 0v-7Z" fill="#B23B00"/><path d="M-24-10L0-21l24 11L0 1Z" fill="#B23B00" stroke="#fff" stroke-width="1.5"/><path d="M17-8v15" stroke="#FFD600" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(150 39) scale(1.25)"><path d="M-17 62V34Q-17 20 0 20T17 34V62Z" fill="#00D4FF"/><path d="M-14 34L-30 12M14 34L30 12" stroke="#00D4FF" stroke-width="9" stroke-linecap="round"/><circle cy="4" r="13" fill="#FFD9B0"/><path d="M-12-7v7q12-7 24 0v-7Z" fill="#10218B"/><path d="M-24-10L0-21l24 11L0 1Z" fill="#10218B" stroke="#fff" stroke-width="1.5"/><path d="M17-8v15" stroke="#FFD600" stroke-width="2.5" stroke-linecap="round"/></g><path d="M36 114q62-18 114 16q52-34 114-16v34q-58-14-114 14q-56-28-114-14Z" fill="#FF2D87"/><path d="M46 108q58-14 104 18q46-32 104-18v32q-54-10-104 14q-50-24-104-14Z" fill="#fff"/><path d="M150 126v28M62 122q36-4 70 13M168 135q34-17 70-13" fill="none" stroke="#B9C8FF" stroke-width="3" stroke-linecap="round"/><path d="M34 30l4 9 9 4-9 4-4 9-4-9-9-4 9-4ZM266 22l4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#FFD600"/></svg>
+        <svg class="art" viewBox="0 0 300 170" aria-hidden="true">
+          <circle cx="170" cy="96" r="78" fill="#fff" opacity=".07"/><circle cx="170" cy="96" r="52" fill="#fff" opacity=".07"/>
+          <g transform="rotate(-8 70 110)"><rect x="10" y="40" width="104" height="122" rx="10" fill="#fff"/><rect x="24" y="56" width="52" height="7" rx="3.5" fill="#1B4FBF" opacity=".9"/><rect x="24" y="73" width="76" height="5" rx="2.5" fill="#CFDDF5"/><rect x="24" y="86" width="68" height="5" rx="2.5" fill="#CFDDF5"/>
+            <circle cx="30" cy="110" r="6" fill="none" stroke="#1B4FBF" stroke-width="2"/><rect x="44" y="107" width="52" height="5" rx="2.5" fill="#CFDDF5"/>
+            <circle cx="30" cy="130" r="6" fill="#F7C21B"/><path d="m27 130 2 2.2 4-4.4" stroke="#2E1A00" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="44" y="127" width="42" height="5" rx="2.5" fill="#CFDDF5"/></g>
+          <g><defs><linearGradient id="nsEmas" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF27A"/><stop offset="1" stop-color="#FF9D00"/></linearGradient><linearGradient id="nsBiru" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5CF2FF"/><stop offset="1" stop-color="#1678FF"/></linearGradient><linearGradient id="nsHal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#D5E4FF"/></linearGradient></defs><path d="M112 120q28-14 60 8q32-22 60-8v26q-30-10-60 12q-30-22-60-12Z" fill="url(#nsEmas)"/><path d="M120 112q28-8 52 16q24-24 52-16v28q-28-6-52 12q-24-18-52-12Z" fill="url(#nsHal)"/><path d="M172 128C150 108 136 104 122 98q30-2 50 30C192 96 210 92 224 96q-32 8-52 32Z" fill="url(#nsBiru)"/><path d="M145 52v24q27 18 54 0V52Z" fill="url(#nsBiru)"/><path d="M112 44L172 18l60 26-60 28Z" fill="url(#nsBiru)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M172 44l44 10v28" fill="none" stroke="url(#nsEmas)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="172" cy="44" r="4" fill="#FFD83D"/><path d="M212 80h8l4 18h-16Z" fill="url(#nsEmas)"/></g>
+          <path d="M262 30a30 30 0 1 0 14 52a24 24 0 1 1 -14 -52Z" fill="#F28A1E"/><path d="M262 92l2.6 5.8 6.2.6-4.7 4.1 1.4 6.1-5.5-3.2-5.5 3.2 1.4-6.1-4.7-4.1 6.2-.6Z" fill="#fff" opacity=".9"/>
+          <path d="M120 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#F7C21B"/><path d="M285 130l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2Z" fill="#fff" opacity=".7"/>
+        </svg>
         <svg class="arte" viewBox="0 0 430 250" aria-hidden="true">
         <!-- jalur sirkuit -->
         <path class="dim" d="M150 120h40l14-14h30M150 160h60l16 16h40M380 60h-46l-12 12"/>
