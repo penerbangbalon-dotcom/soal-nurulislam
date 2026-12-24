@@ -82,8 +82,9 @@ function gambar(baris, urut){
 }
 
 const daftarNama = () => $('daftar').value.split('\n').map(s=>s.trim()).filter(Boolean);
+function gambarPratinjau(){ $('pratinjau').innerHTML = gambar(daftarNama()[0]||'Nama Penerima', noPratinjau||1); }
 function render(){
-  $('pratinjau').innerHTML = gambar(daftarNama()[0]||'Nama Penerima', 1);
+  gambarPratinjau(); segarkanNomor();
   Object.keys(DESAIN).forEach(k=>$('d'+k).className = 'btn '+(+k===pilih?'gold':'outline'));
 }
 // Logo dijadikan data URL supaya pasti ikut tercetak.
@@ -123,17 +124,45 @@ function ikutTanggalRapor(){
   if(v && v!==tglRaporTerakhir){ $('tgl').value = tglRaporTerakhir = v; }
 }
 
+// Nomor urut disimpan di database (tabel piagam_nomor). Nama + keterangan yang sama memakai nomor lama.
+async function nomorBerurutan(daftar, simpan){
+  const pecah = daftar.map(b=>b.split('|').map(s=>s.trim()));
+  const { data, error } = await supa.rpc('piagam_ambil_nomor', {
+    p_tahun: new Date($('tgl').value||Date.now()).getFullYear(),
+    p_kunci: pecah.map(([n,k])=>(n+'|'+(k || $('isi').value.trim())).toLowerCase()),
+    p_nama: pecah.map(([n])=>n),
+    p_mulai: +$('mulai').value || 1,
+    p_simpan: simpan
+  });
+  if(error) throw new Error(error.message);
+  return data;
+}
+let noPratinjau = 0, jeda;
+function segarkanNomor(){
+  clearTimeout(jeda);
+  jeda = setTimeout(async ()=>{
+    try{ const [n] = await nomorBerurutan([daftarNama()[0]||'Nama Penerima'], false); if(n!==noPratinjau){ noPratinjau = n; gambarPratinjau(); } }catch(e){}
+  }, 400);
+}
+
 const muatFontNama = () => document.fonts.load('132px "Great Vibes"').catch(()=>{});
-function cetak(){
+async function cetak(){
   const nama = daftarNama();
   if(!nama.length) return alert('Isi nama penerima terlebih dahulu.');
   const w = window.open('', '_blank'); if(!w) return alert('Pop-up diblokir browser. Izinkan pop-up untuk mencetak.');
+  // jendela dibuka dulu (sebelum menunggu database) agar tidak diblokir browser
+  w.document.write('<p>Mengambil nomor piagam...</p>');
+  let no;
+  try{ no = await nomorBerurutan(nama, !!$('nomor').value.trim()); }
+  catch(e){ w.close(); return alert('Gagal mengambil nomor piagam: '+e.message); }
+  w.document.open();
   w.document.write(`<html><head><title>Piagam</title><link rel="stylesheet" href="${FONT}"><style>
     @page{size:A4 landscape;margin:0} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     body{margin:0;background:#ccc}.h{width:297mm;height:209mm;overflow:hidden;margin:0 auto 8px;page-break-after:always}.h svg{display:block;width:100%;height:100%}
     button{position:fixed;top:10px;right:10px;padding:8px 14px}@media print{button{display:none}body{background:#fff}.h{margin:0}}</style></head><body>
-    <button onclick="window.print()">Cetak / Simpan PDF</button>${nama.map((n,i)=>`<div class="h">${gambar(n,i+1)}</div>`).join('')}</body></html>`);
+    <button onclick="window.print()">Cetak / Simpan PDF</button>${nama.map((n,i)=>`<div class="h">${gambar(n,no[i])}</div>`).join('')}</body></html>`);
   w.document.close();
+  segarkanNomor();
 }
 
 // Isi daftar penerima dari perhitungan menu Peringkat Kelas (angka sama persis).
