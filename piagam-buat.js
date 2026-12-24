@@ -4,7 +4,7 @@ const $ = id => document.getElementById('pg-'+id);
 const x = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FONT = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700&family=Poppins:wght@400;600;800&family=EB+Garamond:wght@400;700&display=swap';
 const DESAIN = { 1:'Bingkai Biru Emas', 2:'Gelombang Biru', 3:'Segitiga Modern' };
-let pilih = 1, logo = '', ttd = null, siap = false;
+let pilih = 1, logo = '', ttd = null, siap = false, ttdPotong = '', tglRaporTerakhir = '';
 
 const t = (cx,y,isi,size,font,warna,extra='') => `<text x="${cx}" y="${y}" text-anchor="middle" font-family="${font}" font-size="${size}" fill="${warna}" ${extra}>${x(isi)}</text>`;
 const r = (a,b,w,h,f) => `<rect x="${a}" y="${b}" width="${w}" height="${h}" fill="${f}"/>`;
@@ -46,9 +46,10 @@ function gambar(baris, urut){
   const utama = n===1?'#8a6d0f':n===2?'#111':'#2b303d', teks = n===1?'#033576':n===2?'#111':'#2b303d';
   const judulFont = n===3?'Poppins':n===1?'EB Garamond':'Cinzel';
   const logoPos = n===1?[1270,165]:n===2?[1270,185]:[140,125];
-  const nomor = v('nomor') ? v('nomor').replace('{no}', String(urut).padStart(3,'0')) : '';
+  const nomor = v('nomor') ? v('nomor').replace('{no}', String(urut).padStart(3,'0')).replace('{bulan}', BULAN_ROMAWI[new Date(v('tgl')||Date.now()).getMonth()]).replace('{tahun}', new Date(v('tgl')||Date.now()).getFullYear()) : '';
   let tgl=''; if(v('tgl')) tgl = new Date(v('tgl')+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
-  const ttdBlok = (cx, jab, nm, gbr) => (gbr?`<image href="${x(gbr)}" x="${cx-110}" y="865" width="220" height="100"/>`:'')
+  const sk = (+$('ukuran').value || 100)/100;
+  const ttdBlok = (cx, jab, nm, gbr) => (gbr?`<image href="${x(gbr)}" x="${cx-190*sk}" y="${990-190*sk}" width="${380*sk}" height="${190*sk}" preserveAspectRatio="xMidYMax meet" style="mix-blend-mode:multiply"/>`:'')
     + r(cx-150,965,300,2,'#111') + t(cx,1000,nm,27,'EB Garamond',teks,'font-weight="700"') + t(cx,1030,jab,23,'EB Garamond',teks);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1131" width="100%">
   <defs><linearGradient id="pgE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e08a"/><stop offset=".5" stop-color="#b98d1c"/><stop offset="1" stop-color="#f3d470"/></linearGradient>
@@ -64,7 +65,7 @@ function gambar(baris, urut){
   ${r(360,648,880,2,'#111')}
   ${bungkus(khusus || v('isi'),72).map((b,i)=>t(800,710+i*40,b,29,'EB Garamond',teks)).join('')}
   ${t(1190,855,[v('kota'),tgl].filter(Boolean).join(', '),23,'EB Garamond',teks)}
-  ${ttdBlok(410,v('jab1'),v('nama1'),ttd && $('pakaittd').checked ? (ttd.ttd_tebal_src||ttd.ttd_base64):'')}
+  ${ttdBlok(410,v('jab1'),v('nama1'),ttd && $('pakaittd').checked ? ttdPotong:'')}
   ${ttdBlok(1190,v('jab2'),v('nama2'),'')}
   </svg>`;
 }
@@ -80,6 +81,37 @@ async function muatLogo(){
   try{ const b = await (await fetch(src)).blob(); logo = await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=no; f.readAsDataURL(b); }); }
   catch(e){ logo = src; }
 }
+// Buang tepi kosong (putih/transparan) pada gambar tanda tangan agar tidak tampak kecil.
+function potongTepi(src){
+  return new Promise(ok=>{
+    const im = new Image();
+    im.onload = ()=>{
+      try{
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+        const g = c.getContext('2d'); g.drawImage(im,0,0);
+        const d = g.getImageData(0,0,c.width,c.height).data;
+        let x1=c.width, y1=c.height, x2=-1, y2=-1;
+        for(let y=0;y<c.height;y++) for(let i=0;i<c.width;i++){
+          const k=(y*c.width+i)*4;
+          if(d[k+3]>40 && Math.min(d[k],d[k+1],d[k+2])<235){ if(i<x1)x1=i; if(i>x2)x2=i; if(y<y1)y1=y; if(y>y2)y2=y; }
+        }
+        if(x2<0) return ok(src);
+        const h = document.createElement('canvas'); h.width = x2-x1+1; h.height = y2-y1+1;
+        h.getContext('2d').drawImage(c,x1,y1,h.width,h.height,0,0,h.width,h.height);
+        ok(h.toDataURL('image/png'));
+      }catch(e){ ok(src); }
+    };
+    im.onerror = ()=>ok(src);
+    im.src = src;
+  });
+}
+// Tanggal piagam mengikuti "Tanggal rapor" di menu Raport Siswa.
+function ikutTanggalRapor(){
+  let v = (document.getElementById('rn-tglrapor')||{}).value || '';
+  try{ v = v || localStorage.getItem('tglRapor') || ''; }catch(e){}
+  if(v && v!==tglRaporTerakhir){ $('tgl').value = tglRaporTerakhir = v; }
+}
+
 function cetak(){
   const nama = daftarNama();
   if(!nama.length) return alert('Isi nama penerima terlebih dahulu.');
@@ -135,10 +167,10 @@ window.PIAGAM = {
       document.getElementById('tab-buatpiagam').addEventListener('input', render);
       const th = new Date().getFullYear() - (new Date().getMonth()>=6 ? 0 : 1);
       $('ta').value = th+'/'+(th+1); $('smt').value = new Date().getMonth()>=6 ? 'Ganjil' : 'Genap';
-      try{ ttd = await ambilTtd('kepala_pkbm',''); }catch(e){}
+      try{ ttd = await ambilTtd('kepala_pkbm',''); if(ttd && ttd.ttd_base64){ ttdPotong = await potongTepi(ttd.ttd_tebal_src||ttd.ttd_base64); $('pakaittd').checked = true; } }catch(e){}
       if(ttd && ttd.nama && !$('nama1').value) $('nama1').value = ttd.nama;
     }
-    await muatLogo(); render();
+    ikutTanggalRapor(); await muatLogo(); render();
   },
   desain(n){ pilih=n; render(); },
   cetak

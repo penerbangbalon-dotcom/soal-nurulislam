@@ -2002,9 +2002,10 @@ nav.sidebar.mencari .subjudul{display:none;}
         <div class="field"><label>Nama penerima (satu nama per baris = satu piagam)</label><textarea id="pg-daftar" rows="4"></textarea></div>
         <div class="field"><label>Keterangan penghargaan</label><textarea id="pg-isi" rows="3">Penghargaan ini diberikan sebagai pengakuan atas prestasi, dedikasi, dan kontribusi aktif dalam kegiatan belajar di PKBM.</textarea></div>
         <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
-          <div class="field"><label>Nomor (opsional, {no} = urutan)</label><input type="text" id="pg-nomor" placeholder="{no}/PIAGAM/PKBM-NI/XII/2026"></div>
+          <div class="field"><label>Nomor piagam (terisi otomatis)</label><input type="text" id="pg-nomor" value="{no}/PIAGAM/PKBM-NI/{bulan}/{tahun}"></div>
           <div class="field"><label>Kota</label><input type="text" id="pg-kota" placeholder=""></div>
-          <div class="field"><label>Tanggal</label><input type="date" id="pg-tgl"></div>
+          <div class="field"><label>Tanggal (mengikuti Tanggal rapor)</label><input type="date" id="pg-tgl"></div>
+          <div class="field"><label>Ukuran tanda tangan &amp; stempel</label><input type="range" id="pg-ukuran" min="60" max="140" value="100"></div>
           <div class="field"><label>Jabatan penanda tangan kiri</label><input type="text" id="pg-jab1" placeholder=""></div>
           <div class="field"><label>Nama penanda tangan kiri</label><input type="text" id="pg-nama1" placeholder=""></div>
           <div class="field"><label>Jabatan penanda tangan kanan</label><input type="text" id="pg-jab2" value="Ketua Panitia"></div>
@@ -17838,6 +17839,6 @@ function dashHero(d){
 }
 </script>
 <script src="perangkat-ajar.js?v=28"></script>
-<script src="piagam-buat.js?v=2"></script>
+<script src="piagam-buat.js?v=4"></script>
 </body>
 </html>
