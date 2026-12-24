@@ -40,7 +40,8 @@ function bungkus(teks, maks){
   return baris.slice(0,4);
 }
 
-function gambar(nama, urut){
+function gambar(baris, urut){
+  const [nama, khusus] = baris.split('|').map(s=>s.trim());
   const n = pilih, v = id => $(id).value.trim();
   const utama = n===1?'#8a6d0f':n===2?'#111':'#2b303d', teks = n===1?'#033576':n===2?'#111':'#2b303d';
   const judulFont = n===3?'Poppins':n===1?'EB Garamond':'Cinzel';
@@ -61,7 +62,7 @@ function gambar(nama, urut){
   ${t(800,452,'Diberikan kepada:',29,'EB Garamond',teks,'font-weight="700"')}
   ${t(800,600,nama,Math.min(132,Math.floor(2100/Math.max(nama.length,1))),'Great Vibes',n===1?'#8a6d0f':n===2?'#0a3155':'#2b303d')}
   ${r(360,648,880,2,'#111')}
-  ${bungkus(v('isi'),72).map((b,i)=>t(800,710+i*40,b,29,'EB Garamond',teks)).join('')}
+  ${bungkus(khusus || v('isi'),72).map((b,i)=>t(800,710+i*40,b,29,'EB Garamond',teks)).join('')}
   ${t(1190,855,[v('kota'),tgl].filter(Boolean).join(', '),23,'EB Garamond',teks)}
   ${ttdBlok(410,v('jab1'),v('nama1'),ttd && $('pakaittd').checked ? (ttd.ttd_tebal_src||ttd.ttd_base64):'')}
   ${ttdBlok(1190,v('jab2'),v('nama2'),'')}
@@ -91,7 +92,39 @@ function cetak(){
   w.document.close();
 }
 
+// Isi daftar penerima dari perhitungan menu Peringkat Kelas (angka sama persis).
+async function dariPeringkat(){
+  const info = $('info'), maks = +$('maks').value;
+  info.textContent = 'Menghitung peringkat...';
+  await loadPeringkat();
+  if(!dataNilaiSiap){ info.textContent = 'Data nilai belum termuat, coba lagi.'; return; }
+  const ta = $('ta').value || pkEl('prk-ta').value, smt = $('smt').value;
+  const ids = ['prk-program','prk-kelas','prk-ta','prk-smt','prk-jur','prk-rombel'], lama = ids.map(i=>pkEl(i).value);
+  const hasil = [], kosong = []; let belum = 0;
+  try{
+    ['Paket B','Paket C'].forEach(program=>(KELAS_PER_PROGRAM[program]||[]).forEach(kelas=>{
+      pkEl('prk-program').value = program; isiKelasPeringkat();
+      pkEl('prk-kelas').value = kelas; pkEl('prk-ta').value = ta; pkEl('prk-smt').value = smt;
+      pkEl('prk-jur').value = ''; pkEl('prk-rombel').value = '';
+      const D = bangunPeringkat(); if(!D) return;
+      belum += D.belumAda.length;
+      if(!D.grup.size) kosong.push(kelas);
+      [...D.grup.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))).forEach(([jur,g])=>{
+        g.filter(x=>x.peringkat<=maks).sort((a,b)=>a.peringkat-b.peringkat).forEach(x=>hasil.push(
+          `${x.nama} | Atas prestasinya meraih Peringkat ${x.peringkat} Kelas ${kelas}${jur?' Peminatan '+jur:''} (${program}) Semester ${smt} Tahun Ajaran ${ta}.`));
+      });
+    }));
+  } finally {
+    pkEl('prk-program').value = lama[0]; isiKelasPeringkat();
+    ids.slice(1).forEach((id,i)=>pkEl(id).value = lama[i+1]); isiRombelPeringkat();
+  }
+  $('daftar').value = hasil.join('\n'); $('daftar').rows = Math.min(15, Math.max(4, hasil.length));
+  info.textContent = `${hasil.length} siswa diambil.` + (kosong.length ? ` Belum ada nilai: kelas ${kosong.join(', ')}.` : '') + (belum ? ` ${belum} siswa belum punya Nilai Akhir, jadi belum diperingkat.` : '');
+  render();
+}
+
 window.PIAGAM = {
+  dariPeringkat,
   async buka(){
     if(!siap){
       siap = true;
@@ -100,6 +133,8 @@ window.PIAGAM = {
       $('kota').value = SEKOLAH.kota_ttd || '';
       $('jab1').value = SEKOLAH.jabatan_kepala || 'Kepala PKBM';
       document.getElementById('tab-buatpiagam').addEventListener('input', render);
+      const th = new Date().getFullYear() - (new Date().getMonth()>=6 ? 0 : 1);
+      $('ta').value = th+'/'+(th+1); $('smt').value = new Date().getMonth()>=6 ? 'Ganjil' : 'Genap';
       try{ ttd = await ambilTtd('kepala_pkbm',''); }catch(e){}
       if(ttd && ttd.nama && !$('nama1').value) $('nama1').value = ttd.nama;
     }

@@ -1989,6 +1989,16 @@ nav.sidebar.mencari .subjudul{display:none;}
           <button class="btn outline" id="pg-d2" onclick="PIAGAM.desain(2)">Gelombang Biru</button>
           <button class="btn outline" id="pg-d3" onclick="PIAGAM.desain(3)">Segitiga Modern</button>
         </div>
+        <div style="border:1px solid #dbe2ee;border-radius:10px;padding:10px;margin-bottom:12px;">
+          <b>Ambil otomatis dari Peringkat (kelas VII&ndash;XII)</b>
+          <div class="grid3">
+            <div class="field"><label>Tahun Ajaran</label><input type="text" id="pg-ta"></div>
+            <div class="field"><label>Semester</label><select id="pg-smt"><option>Ganjil</option><option>Genap</option></select></div>
+            <div class="field"><label>Peringkat</label><select id="pg-maks"><option value="1">Juara 1 saja</option><option value="3" selected>1 sampai 3</option><option value="5">1 sampai 5</option><option value="10">1 sampai 10</option></select></div>
+          </div>
+          <button class="btn" onclick="PIAGAM.dariPeringkat()">Ambil Daftar Peringkat</button>
+          <div class="muted" id="pg-info" style="margin-top:6px;"></div>
+        </div>
         <div class="field"><label>Nama penerima (satu nama per baris = satu piagam)</label><textarea id="pg-daftar" rows="4"></textarea></div>
         <div class="field"><label>Keterangan penghargaan</label><textarea id="pg-isi" rows="3">Penghargaan ini diberikan sebagai pengakuan atas prestasi, dedikasi, dan kontribusi aktif dalam kegiatan belajar di PKBM.</textarea></div>
         <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
@@ -17828,6 +17838,6 @@ function dashHero(d){
 }
 </script>
 <script src="perangkat-ajar.js?v=28"></script>
-<script src="piagam-buat.js"></script>
+<script src="piagam-buat.js?v=2"></script>
 </body>
 </html>
