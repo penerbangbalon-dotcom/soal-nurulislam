@@ -3,7 +3,17 @@
 const $ = id => document.getElementById('pg-'+id);
 const x = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const FONT = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700&family=Poppins:wght@400;600;800&family=EB+Garamond:wght@400;700&display=swap';
-const DESAIN = { 1:'Bingkai Biru Emas', 2:'Gelombang Biru', 3:'Segitiga Modern', 4:'Biru Sekolah', 5:'Batik Biru', 6:'Merah Biru', 7:'Hijau Tosca', 8:'Hitam Emas', 9:'Heksagon Biru', 10:'Islami Hijau Emas', 11:'Gelombang Ungu', 12:'Merah Marun' };
+const DESAIN = { 1:'Bingkai Biru Emas', 2:'Gelombang Biru', 3:'Segitiga Modern', 4:'Biru Sekolah', 5:'Batik Biru', 6:'Merah Biru', 7:'Hijau Tosca', 8:'Hitam Emas', 9:'Heksagon Biru', 10:'Islami Hijau Emas', 11:'Gelombang Ungu', 12:'Merah Marun', 13:'Oranye Biru', 14:'Toska Elegan', 15:'Biru Emas Medali', 16:'Marmer Emas', 17:'Kotak Biru', 18:'Garis Biru Modern' };
+// Desain 13-18: latar gambar di folder img-piagam. warna judul, posisi logo, posisi x tanda tangan kiri & kanan.
+const GAMBAR = {
+  13:{warna:'#2f3c99',logo:[130,130]},
+  14:{warna:'#1f6b8f',logo:[200,130]},
+  15:{warna:'#2c5b8e',logo:[210,120]},
+  16:{warna:'#0a3155',logo:[300,90]},
+  17:{warna:'#054b81',logo:[340,100],ttd:[500,1100]},
+  18:{warna:'#262261',logo:[200,150],ttd:[510,1060]}
+};
+const latarData = {};
 let pilih = 1, logo = '', ttd = null, siap = false, ttdPotong = '', tglRaporTerakhir = '';
 
 const t = (cx,y,isi,size,font,warna,extra='') => `<text x="${cx}" y="${y}" text-anchor="middle" font-family="${font}" font-size="${size}" fill="${warna}" ${extra}>${x(isi)}</text>`;
@@ -45,6 +55,7 @@ const EXTRA = {
 };
 
 function latar(n){
+  if(GAMBAR[n]) return `<image href="${x(latarData[n] || location.origin+'/img-piagam/'+n+'.jpg')}" x="0" y="0" width="1600" height="1131" preserveAspectRatio="none"/>`;
   if(EXTRA[n]) return EXTRA[n]();
   if(n===1) return r(0,0,1600,1131,'#fff')
     + `<g fill="none" stroke="#c9a100" stroke-width="7"><path d="M50 440V50H450M90 540V1032H842M755 98H1508V586M1558 684V1078H1158"/></g>`
@@ -84,9 +95,11 @@ function gambar(baris, urut){
   nama = rapikanNama(nama);
   const n = pilih, v = id => $(id).value.trim();
   const WARNA = {4:'#06294a',5:'#10296b',6:'#14355c',7:'#0f7c7c',8:'#8a6420',9:'#22344f',10:'#0b5d45',11:'#5b21b6',12:'#7a1020'};
+  Object.keys(GAMBAR).forEach(k=>WARNA[k]=GAMBAR[k].warna);
+  const [kiri, kanan] = (GAMBAR[n] && GAMBAR[n].ttd) || [410,1190];
   const utama = WARNA[n] || (n===1?'#8a6d0f':n===2?'#111':'#2b303d'), teks = WARNA[n] ? '#1b1b1b' : n===1?'#033576':n===2?'#111':'#2b303d';
   const judulFont = n===3?'Poppins':n===1?'EB Garamond':'Cinzel';
-  const logoPos = n===1?[1270,165]:n===2?[1270,185]:n===3?[140,125]:{4:[200,115],5:[240,135],6:[110,60],7:[1360,70],8:[190,140],9:[1190,190],10:[190,180],11:[1360,400],12:[220,200]}[n];
+  const logoPos = GAMBAR[n] ? GAMBAR[n].logo : n===1?[1270,165]:n===2?[1270,185]:n===3?[140,125]:{4:[200,115],5:[240,135],6:[110,60],7:[1360,70],8:[190,140],9:[1190,190],10:[190,180],11:[1360,400],12:[220,200]}[n];
   const nomor = v('nomor') ? v('nomor').replace('{no}', String(urut).padStart(3,'0')).replace('{bulan}', BULAN_ROMAWI[new Date(v('tgl')||Date.now()).getMonth()]).replace('{tahun}', new Date(v('tgl')||Date.now()).getFullYear()) : '';
   let tgl=''; if(v('tgl')) tgl = new Date(v('tgl')+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
   const sk = (+$('ukuran').value || 100)/100;
@@ -105,9 +118,9 @@ function gambar(baris, urut){
   ${t(800,600,nama,ukuranNama(nama),'Great Vibes',WARNA[n]?utama:n===1?'#8a6d0f':n===2?'#0a3155':'#2b303d')}
   ${r(360,648,880,2,'#111')}
   ${bungkus(khusus || v('isi'),72).map((b,i)=>t(800,710+i*40,b,29,'EB Garamond',teks)).join('')}
-  ${t(1190,855,[v('kota'),tgl].filter(Boolean).join(', '),23,'EB Garamond',teks)}
-  ${ttdBlok(410,v('jab1'),v('nama1'),ttd && $('pakaittd').checked ? ttdPotong:'')}
-  ${ttdBlok(1190,v('jab2'),v('nama2'),'')}
+  ${t(kanan,855,[v('kota'),tgl].filter(Boolean).join(', '),23,'EB Garamond',teks)}
+  ${ttdBlok(kiri,v('jab1'),v('nama1'),ttd && $('pakaittd').checked ? ttdPotong:'')}
+  ${ttdBlok(kanan,v('jab2'),v('nama2'),'')}
   </svg>`;
 }
 
@@ -122,6 +135,12 @@ async function muatLogo(){
   const src = SEKOLAH.logo_url || (location.origin+'/logo-pkbm.png');
   try{ const b = await (await fetch(src)).blob(); logo = await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=no; f.readAsDataURL(b); }); }
   catch(e){ logo = src; }
+}
+async function muatLatar(n){
+  if(!GAMBAR[n] || latarData[n]) return;
+  try{ const res = await fetch('/img-piagam/'+n+'.jpg'); if(!res.ok) return; const b = await res.blob();
+    latarData[n] = await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=no; f.readAsDataURL(b); }); }
+  catch(e){}
 }
 // Buang tepi kosong (putih/transparan) pada gambar tanda tangan agar tidak tampak kecil.
 function potongTepi(src){
@@ -244,7 +263,7 @@ window.PIAGAM = {
     }
     ikutTanggalRapor(); await muatFontNama(); await muatLogo(); render();
   },
-  desain(n){ pilih=n; render(); },
+  async desain(n){ pilih=n; await muatLatar(n); render(); },
   cetak
 };
 })();
